@@ -5,7 +5,8 @@ import RedButton from '../components/RedButton';
 import InputField from '../components/InputField';
 import LinkButton from '../components/LinkButton';
 import { api } from '../services/apiService';
-
+import { saveToken } from '../services/token';
+import { colors } from '../theme/colors';
 
 export default function LoginPage(){
     //Page created with AI, will be used to understand well how  to make our next pages.
@@ -18,9 +19,14 @@ export default function LoginPage(){
       setError(null);
       setLoading(true);
       try {
-        const data = await api.post('/user/login', { email, password });
+        const { token } = await api.post('/user/login', { email, password });
+        saveToken(token); // Call the service to save the connected user's token
       } catch (e) {
-        setError(e.message);
+        if (e.status === 401) {
+          setError('E-mail ou mot de passe incorrect');
+        } else {
+          setError(e.message);
+        }
       } finally {
         setLoading(false);
       }
@@ -66,15 +72,6 @@ export default function LoginPage(){
 
 
 //Made by AI
-const colors = {
-  background: '#FCF8F5',
-  primary: '#D16255',
-  text: '#1F1F1F',
-  subtitle: '#4A4A4A',
-  border: '#EDE6E1',
-  placeholder: '#8A8A8A',
-};
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   inner: { flex: 1, paddingHorizontal: 24, paddingTop: 48 },
