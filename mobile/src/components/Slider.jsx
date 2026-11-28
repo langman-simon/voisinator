@@ -1,16 +1,10 @@
-//found on https://mui.com/material-ui/react-slider/
-export function Slider() {
-  return (
-    <Slider
-      aria-label="Temperature"
-      defaultValue={30}
-      getAriaValueText={valuetext}
-      valueLabelDisplay="auto"
-      shiftStep={30}
-      step={1}
-      marks
-      min={1}
-      max={50}
-    />
-  );
-}
+import Slider from "@react-native-community/slider";
+// doc here : https://www.npmjs.com/package/@react-native-community/slider
+<Slider
+  style={{ width: 200, height: 40 }}
+  minimumValue={0}
+  maximumValue={1}
+  minimumTrackTintColor="#FFFFFF"
+  maximumTrackTintColor="#000000"
+  thumbSize={32}
+/>;

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { colors } from "../theme/colors";
 
 export default function InputField({ label, ...inputProps }) {
   return (
@@ -16,9 +16,14 @@ export default function InputField({ label, ...inputProps }) {
 
 const styles = StyleSheet.create({
   field: { marginBottom: 16 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 8 },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.text,
+    marginBottom: 8,
+  },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,

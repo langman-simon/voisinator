@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import FieldInput from "../components/FieldInput";
 import { colors } from "../theme/colors";
+import { Inputfield } from "../components/InputField";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -15,22 +15,12 @@ export default function LoginPage() {
           <Text style={styles.title}>Voisinator</Text>
           <Text style={styles.subtitle}>Connectez-vous à votre quartier</Text>
         </View>
+        <Inputfield>
+        </Inputfield>
 
-        <FieldInput
-          label="E-mail"
-          value={email}
-          onChangeText={setEmail}
-          placeholder="vous@exemple.be"
-          keyboardType="email-address"
-        />
 
-        <FieldInput
-          label="Mot de passe"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="••••••••"
-          secureTextEntry
-        />
+        <Inputfield>
+        </Inputfield>
 
         <Pressable
           style={({ pressed }) => [
@@ -40,7 +30,6 @@ export default function LoginPage() {
         >
           <Text style={styles.buttonText}>Se connecter</Text>
         </Pressable>
-
         <Pressable style={styles.link}>
           <Text style={styles.linkText}>Créer un compte</Text>
         </Pressable>

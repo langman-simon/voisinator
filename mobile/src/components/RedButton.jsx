@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors } from '../theme/colors';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { colors } from "../theme/colors";
 
 export default function RedButton({ title, onPress, loading = false }) {
   return (
@@ -22,9 +22,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 16,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 16,
   },
   pressed: { opacity: 0.85 },
-  text: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  text: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

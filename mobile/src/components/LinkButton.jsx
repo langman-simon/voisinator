@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors } from '../theme/colors';
+import { Pressable, StyleSheet, Text } from "react-native";
+import { colors } from "../theme/colors";
 
 export default function LinkButton({ title, onPress }) {
   return (
@@ -10,6 +10,6 @@ export default function LinkButton({ title, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  link: { alignItems: 'center', marginTop: 20 },
-  text: { color: colors.primary, fontSize: 15, fontWeight: '600' },
+  link: { alignItems: "center", marginTop: 20 },
+  text: { color: colors.primary, fontSize: 15, fontWeight: "600" },
 });
