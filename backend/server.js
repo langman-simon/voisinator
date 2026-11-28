@@ -1,5 +1,6 @@
 import express from "express";
 import { default as Router } from "./src/routes/index.js";
+
 const app = express();
 const port = 3001;
 
