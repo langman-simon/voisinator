@@ -41,7 +41,7 @@ export default function LoginPage() {
           <Text style={styles.subtitle}>Connectez-vous à votre quartier</Text>
         </View>
 
-        <InputField
+        <FieldInput
           label="E-mail"
           value={email}
           onChangeText={setEmail}
@@ -51,16 +51,22 @@ export default function LoginPage() {
           autoCorrect={false} //disable the autocorrect on the phone for the label
         />
 
-        <InputField
+        <FieldInput
           label="Mot de passe"
           value={password}
           onChangeText={setPassword}
           placeholder="••••••••"
-          secureTextEntry // doesn t show the password
-          autoCapitalize="none" //Auto set for capital letters
+          secureTextEntry
         />
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            pressed && styles.buttonPressed,
+          ]}
+        >
+          <Text style={styles.buttonText}>Se connecter</Text>
+        </Pressable>
 
         <RedButton
           title="Se connecter"
