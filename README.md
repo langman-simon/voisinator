@@ -46,4 +46,4 @@ use it for date formats
 
 # TO FIX
 
-- figma profil page don't show the necessary fields (name, firstname, pseudo, password, user\_ address)
+- figma profil page don't show the necessary fields (name, firstname, pseudo, password, user_address)
