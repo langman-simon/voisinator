@@ -3,9 +3,11 @@ variables:
   - name: userPath
     value: http://localhost:3001/user
   - name: aliceToken
-    value: ""
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicHNldWRvIjoiYWxpY2VfdXNlciIsImVtYWlsIjoiYWxpY2UuYWxiYUBlbWFpbC5jb20iLCJpYXQiOjE3OTU4NzQwODUsImV4cCI6MTc5NTg3NzY4NX0.g9c6cmq-h4UGmrzLQcTjuywwReT6MQwG6T7qDtVgDFg
   - name: aliceId
-    value: ""
+    value:
+      type: number
+      data: "5"
   - name: adminToken
     value: ""
   - name: adminId

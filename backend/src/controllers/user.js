@@ -122,9 +122,11 @@ const getUser = async (req, res) => {
 };
 
 const patchUser = async (req, res) => {
+  const defaultRole = ROLES.USER;
   try {
     const {
       id,
+      role_id: defaultRole,
       pseudo,
       first_name,
       name,

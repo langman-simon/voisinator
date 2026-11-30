@@ -43,3 +43,7 @@ DB_PORT=3002
 use it for date formats
 <input type="datetime-local" ref={startDateRef} />
 <input type="datetime-local" ref={endDateRef} />
+
+# TO FIX
+
+- figma profil page don't show the necessary fields (name, firstname, pseudo, password, user\_ address)
