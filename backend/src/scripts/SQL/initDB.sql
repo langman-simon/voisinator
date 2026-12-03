@@ -12,10 +12,8 @@ CREATE TABLE role (
 
 INSERT INTO role (label)
 VALUES
-    ('user'),
     ('admin'),
-    ('moderator'),
-    ('guest');
+    ('user');
 
 
 CREATE TABLE "user" (
@@ -48,18 +46,6 @@ INSERT INTO "user" (
 VALUES
     (
         1,
-        'UserPseudo',
-        'UserFirstName',
-        'UserName',
-        'user@example.com',
-        '$argon2id$v=19$m=65536,t=3,p=4$qh4zWN4xlS0vxrRjhrtBCw$hsYPPre3LNA8aOl7QEeTJZSzeJrUYqz2aMXqMjLgCuQ',
-        4.8675,
-        50.4674,
-        'rue du code',
-        23
-    ),
-    (
-        2,
         'AdminPseudo',
         'AdminFirstName',
         'AdminName',
@@ -71,28 +57,16 @@ VALUES
         10
     ),
     (
-        3,
-        'ModeratorPseudo',
-        'ModeratorFirstName',
-        'ModeratorName',
-        'moderator@example.com',
-        '$argon2id$v=19$m=65536,t=3,p=4$qh4zWN4xlS0vxrRjhrtBCw$hsYPPre3LNA8aOl7QEeTJZSzeJrUYqz2aMXqMjLgCuQ',
-        5.5797,
-        50.6326,
-        'rue du code',
-        15
-    ),
-    (
-        4,
-        'GuestPseudo',
-        'GuestFirstName',
-        'GuestName',
-        'guest@example.com',
+        2,
+        'UserPseudo',
+        'UserFirstName',
+        'UserName',
+        'user@example.com',
         '$argon2id$v=19$m=65536,t=3,p=4$qh4zWN4xlS0vxrRjhrtBCw$hsYPPre3LNA8aOl7QEeTJZSzeJrUYqz2aMXqMjLgCuQ',
         4.8675,
         50.4674,
         'rue du code',
-        5
+        23
     );
 
 
@@ -200,7 +174,7 @@ VALUES
         '/backend/src/assets/images/music_icon.svg'
     ),
     (
-        3,
+        2,
         3,
         'Food Festival',
         'Taste delicious food from around the world!',
@@ -240,7 +214,7 @@ VALUES
         '2026-12-02 11:30:00'
     ),
     (
-        3,
+        2,
         3,
         '2026-12-03 09:15:00'
     );
