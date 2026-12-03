@@ -9,7 +9,7 @@ import { saveToken } from "../services/token";
 import { colors } from "../theme/colors";
 
 export default function LoginPage() {
-  //Page created with AI, will be used to understand well how  to make our next pages.
+  //Page created with AI, will be used to understand well how to make our next pages.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

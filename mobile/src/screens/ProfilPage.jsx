@@ -1,36 +1,60 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../theme/colors";
-import { Inputfield } from "../components/InputField";
+import * as Location from "expo-location";
+import Avatar from "../components/Avatar.jsx";
+import InputField from "../components/InputField.jsx";
+import LinkButton from "../components/LinkButton.jsx";
+import RadioOption from "../components/RadioOption.jsx";
+import RedButton from "../components/RedButton.jsx";
+import SliderField from "../components/SliderField.jsx";
+import { colors } from "../theme/colors.js";
 
-export default function ProfilPage() {
+export default function ProfilePage({ userId, navigation }) {
+  const [user, setUser] = useState(null); // not yet loaded
   const [pseudo, setPseudo] = useState("");
   const [firstName, setFirstName] = useState("");
-  const [name, setName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
-  const [userAddress, setUserAddress] = useState("");
-  const [searchRadiusKm, setSearchRadiusKm] = useState(0);
+  const [address, setAddress] = useState("");
+  const [radius, setRadius] = useState(10);
 
-  return <SafeAreaView style={styles.container}></SafeAreaView>;
+  
+
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  inner: { flex: 1, paddingHorizontal: 24, paddingTop: 48 },
-  header: { marginBottom: 40 },
-  title: { fontSize: 36, fontWeight: "700", color: colors.primary },
-  subtitle: { fontSize: 16, color: colors.subtitle, marginTop: 4 },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 16,
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  inner: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: colors.text,
+    marginBottom: 20,
   },
-  buttonPressed: { opacity: 0.85 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  link: { alignItems: "center", marginTop: 20 },
-  linkText: { color: colors.primary, fontSize: 15, fontWeight: "600" },
+  profileRow: { flexDirection: "row", alignItems: "center", marginBottom: 24 },
+  profileText: { marginLeft: 16 },
+  fullName: { fontSize: 18, fontWeight: "700", color: colors.text },
+  avatarLink: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.primary,
+    marginTop: 4,
+  },
+  question: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: colors.text,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  cityField: { marginTop: 12 },
+  sliderWrapper: { marginTop: 12 },
+  error: { color: "#B00020", fontSize: 14, marginBottom: 8 },
+  success: { color: "#2E7D32", fontSize: 14, marginBottom: 8 },
 });
