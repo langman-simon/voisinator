@@ -12,7 +12,8 @@ import { colors } from '../theme/colors';
 //Made by AI
 export default function CreatePublicationPage1() {
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(null);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState({});
 
@@ -20,9 +21,9 @@ export default function CreatePublicationPage1() {
     setErrors((prev) => ({ ...prev, [field]: null }));
   }
 
-  function openDatePicker() {
+  function openDatePicker(field, selectedDate) {
     DateTimePickerAndroid.open({
-      value: date ?? new Date(),
+      value: selectedDate ?? new Date(),
       mode: 'date',
       minimumDate: new Date(),
       onChange: (event, selectedDay) => {
@@ -35,8 +36,8 @@ export default function CreatePublicationPage1() {
             if (timeEvent.type !== 'set') return;
             const result = new Date(selectedDay);
             result.setHours(selectedTime.getHours(), selectedTime.getMinutes(), 0, 0);
-            setDate(result);
-            clearError('date');
+            field === "startDate" ? setStartDate(result) : setEndDate(result);
+            clearError(field);
           },
         });
       },
@@ -52,10 +53,18 @@ export default function CreatePublicationPage1() {
       newErrors.title = '255 caractères maximum.';
     }
 
-    if (!date) {
-      newErrors.date = 'Choisissez une date et une heure.';
-    } else if (date <= new Date()) {
-      newErrors.date = 'La date est déjà passée.';
+    if (!startDate) {
+      newErrors.startDate = 'Choisissez une date et une heure.';
+    } else if (startDate <= new Date()) {
+      newErrors.startDate = 'La date est déjà passée.';
+    }
+
+    if (!endDate) {
+      newErrors.endDate = 'Choisissez une date et une heure.';
+    } else if (endDate <= new Date()) {
+      newErrors.endDate = 'La date est déjà passée.';
+    } else if (endDate <= startDate){
+        newErrors.endDate = 'La date de fin est antérieure à la date de début.';
     }
 
     setErrors(newErrors);
@@ -65,7 +74,7 @@ export default function CreatePublicationPage1() {
   function handleContinue() {
     if (!validate()) return;
     // Prochaine étape : passer à l'étape 2/3 avec { title, date, description }
-    console.log({ title: title.trim(), date, description: description.trim() });
+    console.log({ title: title.trim(), startDate, endDate, description: description.trim() });
   }
 
   return (
@@ -92,15 +101,26 @@ export default function CreatePublicationPage1() {
           error={errors.title}
         />
 
-        {/* Le Pressable capte l'appui ; pointerEvents="none" empêche le champ de le voler */}
-        <Pressable onPress={openDatePicker}>
+        <Pressable onPress={() => openDatePicker('startDate', startDate)}>
           <View pointerEvents="none">
             <InputField
-              label="Date et heure"
-              value={formatDateTime(date)}
+              label= {errors.startDate? `Date et heure de début ° ${errors.startDate}`: "Date et heure de début"}
+              value={formatDateTime(startDate)}
               placeholder="Choisissez une date et une heure"
               editable={false}
-              error={errors.date}
+              error={errors.startDate}
+            />
+          </View>
+        </Pressable>
+
+        <Pressable onPress={() => openDatePicker('endDate', endDate)}>
+          <View pointerEvents="none">
+            <InputField
+             label= {errors.endDate? `Date et heure de fin ° ${errors.endDate}`: "Date et heure de fin"}
+              value={formatDateTime(endDate)}
+              placeholder="Choisissez une date et une heure"
+              editable={false}
+              error={errors.endDate}
             />
           </View>
         </Pressable>
