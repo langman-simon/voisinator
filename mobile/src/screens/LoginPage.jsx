@@ -40,33 +40,26 @@ export default function LoginPage() {
           <Text style={styles.title}>Voisinator</Text>
           <Text style={styles.subtitle}>Connectez-vous à votre quartier</Text>
         </View>
-
-        <FieldInput
+        <InputField
           label="E-mail"
           value={email}
           onChangeText={setEmail}
           placeholder="vous@exemple.be"
           keyboardType="email-address"
           autoCapitalize="none"
-          autoCorrect={false} //disable the autocorrect on the phone for the label
+          autoCorrect={false}
         />
 
-        <FieldInput
+        <InputField
           label="Mot de passe"
           value={password}
           onChangeText={setPassword}
           placeholder="••••••••"
           secureTextEntry
+          autoCapitalize="none"
         />
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            pressed && styles.buttonPressed,
-          ]}
-        >
-          <Text style={styles.buttonText}>Se connecter</Text>
-        </Pressable>
+        {error && <Text style={styles.error}>{error}</Text>}
 
         <RedButton
           title="Se connecter"
