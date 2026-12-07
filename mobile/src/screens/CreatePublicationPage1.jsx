@@ -48,19 +48,19 @@ export default function CreatePublicationPage1() {
     const newErrors = {};
 
     if (!title.trim()) {
-      newErrors.title = 'Le titre est obligatoire.';
+      newErrors.title = 'Champ obligatoire.';
     } else if (title.trim().length > 255) {
       newErrors.title = '255 caractères maximum.';
     }
 
     if (!startDate) {
-      newErrors.startDate = 'Choisissez une date et une heure.';
+      newErrors.startDate = 'Champ obligatoire.';
     } else if (startDate <= new Date()) {
       newErrors.startDate = 'La date est déjà passée.';
     }
 
     if (!endDate) {
-      newErrors.endDate = 'Choisissez une date et une heure.';
+      newErrors.endDate = 'Champ obligatoire.';
     } else if (endDate <= new Date()) {
       newErrors.endDate = 'La date est déjà passée.';
     } else if (endDate <= startDate){
@@ -91,7 +91,7 @@ export default function CreatePublicationPage1() {
         <StepProgress step={1} total={3} />
 
         <InputField
-          label="Titre de la rencontre"
+          label= {errors.title? <Text style={styles.error}>Titre de la rencontre ° {errors.title}</Text>: "Titre de la rencontre"}
           value={title}
           onChangeText={(text) => {
             setTitle(text);
@@ -104,7 +104,7 @@ export default function CreatePublicationPage1() {
         <Pressable onPress={() => openDatePicker('startDate', startDate)}>
           <View pointerEvents="none">
             <InputField
-              label= {errors.startDate? `Date et heure de début ° ${errors.startDate}`: "Date et heure de début"}
+              label= {errors.startDate? <Text style={styles.error}>Date et heure de début ° {errors.startDate}</Text>: "Date et heure de début"}
               value={formatDateTime(startDate)}
               placeholder="Choisissez une date et une heure"
               editable={false}
@@ -116,7 +116,7 @@ export default function CreatePublicationPage1() {
         <Pressable onPress={() => openDatePicker('endDate', endDate)}>
           <View pointerEvents="none">
             <InputField
-             label= {errors.endDate? `Date et heure de fin ° ${errors.endDate}`: "Date et heure de fin"}
+             label= {errors.endDate? <Text style={styles.error}>Date et heure de fin ° {errors.endDate}</Text>: "Date et heure de fin"}
               value={formatDateTime(endDate)}
               placeholder="Choisissez une date et une heure"
               editable={false}
@@ -157,4 +157,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 16,
   },
+  error: { color: colors.error},
 });
