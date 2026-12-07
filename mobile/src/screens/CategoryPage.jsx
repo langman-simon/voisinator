@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View, Flatlist } from "react-native";
+import { StyleSheet, Text, View, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
+import { Ionicons } from "@expo/vector-icons";
 import CategoryCard from "../components/CategoryCard";
 
 export default function CategoryPage() {
@@ -8,14 +9,14 @@ export default function CategoryPage() {
     <SafeAreaView style={styles.container}>
       <View style={styles.inner}>
         <Text style={styles.title}>Que voulez-vous publier ?</Text>
-        <Flatlist
+        <FlatList
           data={categories}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <CategoryCard
               title={item.title}
               description={item.description}
-              icon={<Text>{item.icon}</Text>}
+              icon={item.icon}
               iconBackground={item.iconBackground}
               onPress={() => {
                 console.log(item.title);
@@ -28,48 +29,59 @@ export default function CategoryPage() {
   );
 }
 
+// IA genertaed but with selection of icon and color by our self
+
 const categories = [
   {
     id: 1,
-    title: "Evenement",
-    description: "Fête des voisins, vide grenier, concert, etc.",
-    icon: <Text>🎉</Text>,
-    iconBackground: "#D16255",
+    title: "Événement",
+    description: "Fête des voisins, vide-grenier, ruelle festive",
+    icon: <Ionicons name="people-outline" size={22} color="#D16255" />,
+    iconBackground: "#FBECE9",
   },
   {
     id: 2,
     title: "Activité",
-    description: "Cours de sport, atelier créatif, club de lecture, etc.",
-    icon: <Text>📚</Text>,
-    iconBackground: "#4A90E2",
+    description: "Cours de yoga, club lecture, atelier pain",
+    icon: <Ionicons name="book-outline" size={22} color="#DCA43C" />,
+    iconBackground: "#FCF5E7",
   },
   {
     id: 3,
     title: "Service",
-    description: "Aide pour les courses, le jardinage, le bricolage, etc.",
-    icon: <Text>🤝</Text>,
-    iconBackground: "#F5A623",
+    description: "Aide au jardinage, garde d'animaux, courses",
+    icon: <Ionicons name="briefcase-outline" size={22} color="#43836A" />,
+    iconBackground: "#E8F3ED",
   },
   {
     id: 4,
-    title: "Objet",
-    description: "Vente ou don d'objets, troc, etc.",
-    icon: <Text>📦</Text>,
-    iconBackground: "#7ED321",
+    title: "Entraide",
+    description: "Perte d'objet, besoin d'un outil en urgence",
+    icon: (
+      <Ionicons name="information-circle-outline" size={22} color="#508FCC" />
+    ),
+    iconBackground: "#EAF2FC",
   },
   {
     id: 5,
     title: "Soirée jeux",
-    description: "Jeux de société, jeux vidéo, etc.",
-    icon: <Text>🎲</Text>,
-    iconBackground: "#BD10E0",
+    description: "Jeux de société, cartes, rires partagés",
+    icon: <Ionicons name="game-controller-outline" size={22} color="#9552B2" />,
+    iconBackground: "#F3EAF8",
   },
   {
     id: 6,
-    title: "Autre",
-    description: "Autres types d'offres ou demandes.",
-    icon: <Text>❓</Text>,
-    iconBackground: "#A0A0A0",
+    title: "Moment festif",
+    description: "Apéro improvisé, barbecue de quartier",
+    icon: <Ionicons name="sparkles-outline" size={22} color="#D16255" />,
+    iconBackground: "#FBECE9",
+  },
+  {
+    id: 7,
+    title: "Objet à donner",
+    description: "Donnez une seconde vie à vos affaires",
+    icon: <Ionicons name="gift-outline" size={22} color="#DCA43C" />,
+    iconBackground: "#FCF5E7",
   },
 ];
 
