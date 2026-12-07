@@ -1,8 +1,11 @@
 export const colors = {
-  background: "#FCF8F5",
-  primary: "#D16255",
-  text: "#1F1F1F",
-  subtitle: "#4A4A4A",
-  border: "#EDE6E1",
-  placeholder: "#8A8A8A",
+  background: '#FCF8F5',
+  primary: '#D16255',
+  text: '#1F1F1F',
+  subtitle: '#4A4A4A',
+  border: '#EDE6E1',
+  placeholder: '#8A8A8A',
+  error: '#D93B3B',     // nouveau : bordures et messages d'erreur
+  success: '#2E7D4F',   // nouveau : texte « Astuce »
+  track: '#E9E4E0',     // nouveau : barres de progression inactives
 };
