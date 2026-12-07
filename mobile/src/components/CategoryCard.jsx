@@ -28,7 +28,7 @@ export default function CategoryCard({
     </Pressable>
   );
 }
-
+// Styles for the CategoryCard component genertated with AI
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
