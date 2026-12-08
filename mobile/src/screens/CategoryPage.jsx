@@ -11,6 +11,9 @@ export default function CategoryPage() {
         <Text style={styles.title}>Que voulez-vous publier ?</Text>
         <FlatList
           data={categories}
+          showVerticalScrollIndicator={false}
+          persistentScrollbar={false}
+          contentContainerStyle={styles.list}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <CategoryCard
@@ -92,13 +95,16 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingHorizontal: 20,
+    paddingTop: 16,
   },
   title: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: "700",
     color: colors.text,
-    marginBottom: 24,
+    marginBottom: 20,
+  },
+  list: {
+    paddingBottom: 16,
   },
 });
