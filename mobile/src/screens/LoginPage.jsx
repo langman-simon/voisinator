@@ -8,7 +8,7 @@ import { api } from "../services/apiService";
 import { saveToken } from "../services/token";
 import { colors } from "../theme/colors";
 
-export default function LoginPage() {
+export default function LoginPage({ navigation }) {
   //Page created with AI, will be used to understand well how to make our next pages.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +21,7 @@ export default function LoginPage() {
     try {
       const { token } = await api.post("/user/login", { email, password });
       saveToken(token); // Call the service to save the connected user's token
+      navigation.replace('Main');
     } catch (e) {
       if (e.status === 401) {
         setError("E-mail ou mot de passe incorrect");

@@ -1,31 +1,33 @@
-import { StyleSheet } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import LoginPage from "./src/screens/LoginPage";
-import CreatePublicationPage1 from "./src/screens/CreatePublicationPage1";
-import RootNavigator from "./src/screens/Root";
-import { NavigationContainer } from "@react-navigation/native"; // allow to navigate beteween screens
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"; // allow to create a bottom bar with buttons for navigation
+import CreatePublicationNavigator from "./src/navigation/CreatePublicationNavigatior";
 
-const BottomBar = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+const Tabs = createBottomTabNavigator();
+
+function MainTabs() {
+  return (
+    <Tabs.Navigator screenOptions={{ headerShown: false }}>
+      <Tabs.Screen
+        name="CreatePublication"
+        component={CreatePublicationNavigator}
+      />
+    </Tabs.Navigator>
+  );
+}
 
 export default function App() {
   return (
     <NavigationContainer>
-      <BottomBar.Navigator
-        initialRouteName="CreatePublicationPage1"
-        screenOption={{ headerShown: false }}
+      <Stack.Navigator
+        initialRouteName="Login"
+        screenOptions={{ headerShown: false }}
       >
-        <BottomBar.Screen name="CreatePublicationPage1" component={CreatePublicationPage1} />
-        <BottomBar.Screen name="Root" component={RootNavigator} />
-      </BottomBar.Navigator>
+        <Stack.Screen name="Login" component={LoginPage} />
+        <Stack.Screen name="Main" component={MainTabs} />
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "blue",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

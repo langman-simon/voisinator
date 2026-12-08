@@ -8,9 +8,11 @@ import InputField from '../components/InputField';
 import RedButton from '../components/RedButton';
 import { formatDateTime } from '../services/dateService';
 import { colors } from '../theme/colors';
+import { useDraft } from '../context/PublicationDraftContext';
 
 //Made by AI
-export default function CreatePublicationPage1() {
+export default function CreatePublicationPage1({ navigation }) {
+  const { updateDraft } = useDraft();
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
@@ -49,8 +51,8 @@ export default function CreatePublicationPage1() {
 
     if (!title.trim()) {
       newErrors.title = 'Champ obligatoire.';
-    } else if (title.trim().length > 255) {
-      newErrors.title = '255 caractères maximum.';
+    } else if (title.trim().length > 100) {
+      newErrors.title = '100 caractères maximum.';
     }
 
     if (!startDate) {
@@ -73,8 +75,13 @@ export default function CreatePublicationPage1() {
 
   function handleContinue() {
     if (!validate()) return;
-    // Prochaine étape : passer à l'étape 2/3 avec { title, date, description }
-    console.log({ title: title.trim(), startDate, endDate, description: description.trim() });
+      updateDraft({
+        title: title.trim(),
+        startDate,
+        endDate,
+        description: description.trim(),
+    });
+    navigation.navigate('CreatePublicationPage2');
   }
 
   return (
@@ -85,7 +92,7 @@ export default function CreatePublicationPage1() {
       >
         <ScreenHeader
           title="Créer un événement"
-          onBack={() => {}}
+          onBack={() => navigation.canGoBack() && navigation.goBack()}
           onMenu={() => {}}
         />
         <StepProgress step={1} total={3} />

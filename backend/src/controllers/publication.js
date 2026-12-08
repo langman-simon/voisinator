@@ -4,7 +4,6 @@ import { pool } from "../database/db.js";
 
 const addPublication = async (req, res) => {
   const {
-    userId, 
     categoryId, 
     title, 
     description, 
@@ -15,7 +14,9 @@ const addPublication = async (req, res) => {
     coverImage
   } = req.body;
 
-  if (!userId || !categoryId || !title || !eventStartAt || !eventEndAt || !eventAddress) {
+  const userId = req.user.id;
+
+  if (!categoryId || !title || !eventStartAt || !eventEndAt || !eventAddress) {
     return res.status(400).json({ message: "Champs obligatoires manquants" });
   }
 
@@ -183,7 +184,4 @@ const findPublicationsByRadius = async(req, res) => {
     return res.status(500).json({ message: "Erreur serveur" });
   }
 }
-
-
-
 export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius}
