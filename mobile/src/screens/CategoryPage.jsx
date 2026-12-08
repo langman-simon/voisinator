@@ -1,4 +1,10 @@
-import { StyleSheet, Text, View, FlatList } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  FlatList,
+  ActivityIndicator,
+} from "react-native";
 import { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
@@ -36,6 +42,22 @@ export default function CategoryPage() {
     fetchCategories();
   }, []);
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <Text>Erreur : {error}</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.inner}>
@@ -48,12 +70,14 @@ export default function CategoryPage() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <CategoryCard
-              title={item.title}
+              title={item.label}
               description={item.description}
-              icon={item.icon}
-              iconBackground={item.iconBackground}
+              icon={
+                <Ionicons name={item.icon} size={24} color={item.icon_color} />
+              }
+              iconBackground={item.icon_background}
               onPress={() => {
-                console.log(item.title);
+                console.log(item.label);
               }}
             />
           )}
@@ -64,60 +88,6 @@ export default function CategoryPage() {
 }
 
 // IA genertaed but with selection of icon and color by our self
-
-const categoryDesigns = [
-  {
-    id: 1,
-    title: "Événement",
-    description: "Fête des voisins, vide-grenier, ruelle festive",
-    icon: <Ionicons name="people-outline" size={22} color="#D16255" />,
-    iconBackground: "#FBECE9",
-  },
-  {
-    id: 2,
-    title: "Activité",
-    description: "Cours de yoga, club lecture, atelier pain",
-    icon: <Ionicons name="book-outline" size={22} color="#DCA43C" />,
-    iconBackground: "#FCF5E7",
-  },
-  {
-    id: 3,
-    title: "Service",
-    description: "Aide au jardinage, garde d'animaux, courses",
-    icon: <Ionicons name="briefcase-outline" size={22} color="#43836A" />,
-    iconBackground: "#E8F3ED",
-  },
-  {
-    id: 4,
-    title: "Entraide",
-    description: "Perte d'objet, besoin d'un outil en urgence",
-    icon: (
-      <Ionicons name="information-circle-outline" size={22} color="#508FCC" />
-    ),
-    iconBackground: "#EAF2FC",
-  },
-  {
-    id: 5,
-    title: "Soirée jeux",
-    description: "Jeux de société, cartes, rires partagés",
-    icon: <Ionicons name="game-controller-outline" size={22} color="#9552B2" />,
-    iconBackground: "#F3EAF8",
-  },
-  {
-    id: 6,
-    title: "Moment festif",
-    description: "Apéro improvisé, barbecue de quartier",
-    icon: <Ionicons name="sparkles-outline" size={22} color="#D16255" />,
-    iconBackground: "#FBECE9",
-  },
-  {
-    id: 7,
-    title: "Objet à donner",
-    description: "Donnez une seconde vie à vos affaires",
-    icon: <Ionicons name="gift-outline" size={22} color="#DCA43C" />,
-    iconBackground: "#FCF5E7",
-  },
-];
 
 const styles = StyleSheet.create({
   container: {
@@ -137,5 +107,11 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingBottom: 16,
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.background,
   },
 });
