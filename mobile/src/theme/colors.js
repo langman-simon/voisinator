@@ -8,4 +8,7 @@ export const colors = {
   error: '#D93B3B',     // nouveau : bordures et messages d'erreur
   success: '#2E7D4F',   // nouveau : texte « Astuce »
   track: '#E9E4E0',     // nouveau : barres de progression inactives
+  warningBg: '#FFF6DB',
+  warning: '#E8A317',
+  badgeBg: '#FBE9E7',
 };

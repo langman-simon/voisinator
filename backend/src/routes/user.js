@@ -6,6 +6,7 @@ import {
   patchUser,
   deleteUser,
   patchRoleByAdmin,
+  getMe,
 } from "../controllers/user.js";
 import {
   createUserValidator,
@@ -23,6 +24,7 @@ const router = Router();
 
 router.post("/login", validate(loginValidator, "body"), login);
 router.post("/register", validate(createUserValidator, "body"), register);
+router.get("/me", checkJWT, getMe);
 router.get(
   "/:id",
   checkJWT,

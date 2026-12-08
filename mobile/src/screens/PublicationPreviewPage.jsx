@@ -1,46 +1,39 @@
-import { useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import ScreenHeader from '../components/ScreenHeader';
-import StepProgress from '../components/StepProgress';
-import RedButton from '../components/RedButton';
-import { useDraft } from '../context/PublicationDraftContext';
-import { addPublication } from '../services/publicationService';
-import { formatDateTime } from '../services/dateService';
-import { colors } from '../theme/colors';
-
-function Row({ label, value }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-    </View>
-  );
-}
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import ScreenHeader from "../components/ScreenHeader";
+import RedButton from "../components/RedButton";
+import { useDraft } from "../context/PublicationDraftContext";
+import { addPublication } from "../services/publicationService";
+import { formatDateTime } from "../services/dateService";
+import { colors } from "../theme/colors";
+import { useEffect, useState } from "react";
+import { getMe } from "../services/userService"
 
 export default function PublicationPreviewPage({ navigation }) {
   const { draft, resetDraft } = useDraft();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const photo = draft.photos?.[0];
+  const [user, setUser] = useState(null);
+
+
+  useEffect(() => {
+    getMe().then(setUser).catch(() => {});
+  }, []);
 
   async function handlePublish() {
-    setError(null);
     setLoading(true);
     try {
       await addPublication(draft);
-      Alert.alert('Événement publié !');
+      Alert.alert("Événement publié", "Vos voisins peuvent maintenant le voir.");
       resetDraft();
-      navigation.reset({ index: 0, routes: [{ name: 'CreatePublicationPage1' }] });
+      navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
     } catch (e) {
-      console.log("STATUT :", e.response?.status);
-    console.log("RÉPONSE :", JSON.stringify(e.response?.data));
-    console.log("MESSAGE :", e.message);
-
-    if (e.response?.status === 404) {
-      setError("Adresse introuvable, vérifie-la.");
-    } else {
-      setError(e.response?.data?.message || e.response?.data?.error || e.message);
-    }
+      const message =
+        e.response?.status === 404
+          ? "Adresse introuvable, vérifiez-la."
+          : e.response?.data?.message || e.message;
+      Alert.alert("Erreur", message);
     } finally {
       setLoading(false);
     }
@@ -48,28 +41,59 @@ export default function PublicationPreviewPage({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenHeader title="Aperçu de votre publication" onBack={() => navigation.goBack()} />
+
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Aperçu" onBack={() => navigation.goBack()} />
-        <StepProgress step={3} total={3} />
+        <View style={styles.banner}>
+          <Ionicons name="alert-circle-outline" size={28} color={colors.warning} />
+          <Text style={styles.bannerText}>
+            Voici comment votre publication apparaîtra pour vos voisins.
+          </Text>
+        </View>
 
-        {draft.photos[0] && (
-          <Image source={{ uri: draft.photos[0] }} style={styles.cover} />
-        )}
+        <View style={styles.card}>
+          <View style={styles.cardTop}>
+            <View style={styles.avatar}>
+              <Ionicons name="person" size={22} color={colors.placeholder} />
+            </View>
+            <View style={styles.author}>
+              <Text style={styles.authorName}>
+                {user ? `${user.pseudo}` : "..."}
+              </Text>
+              <Text style={styles.authorRole}>Organisateur • Voisin</Text>
+            </View>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>
+                {(draft.categoryLabel || "Événement").toUpperCase()}
+              </Text>
+            </View>
+          </View>
 
-        <Text style={styles.title}>{draft.title}</Text>
-        {draft.description ? (
-          <Text style={styles.description}>{draft.description}</Text>
-        ) : null}
+          {photo && <Image source={{ uri: photo }} style={styles.cover} />}
 
-        <Row label="Catégorie" value={draft.categoryLabel} />
-        <Row label="Début" value={formatDateTime(draft.startDate)} />
-        <Row label="Fin" value={formatDateTime(draft.endDate)} />
-        <Row label="Lieu" value={draft.address} />
-        <Row label="Capacité max." value={`${draft.maxParticipants} personnes`} />
+          <Text style={styles.title}>{draft.title}</Text>
+          {!!draft.description && <Text style={styles.description}>{draft.description}</Text>}
 
-        {error && <Text style={styles.error}>{error}</Text>}
+          <View style={styles.separator} />
 
-        <RedButton title="Publier" onPress={handlePublish} loading={loading} />
+          <View style={styles.infoRow}>
+            <Ionicons name="calendar-outline" size={20} color={colors.text} />
+            <Text style={styles.infoText}>{formatDateTime(draft.startDate)}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Ionicons name="location-outline" size={20} color={colors.text} />
+            <Text style={styles.infoText}>{draft.address}</Text>
+          </View>
+        </View>
+
+        <View style={styles.actions}>
+          <Pressable style={styles.secondaryButton} onPress={() => navigation.goBack()}>
+            <Text style={styles.secondaryText}>Modifier</Text>
+          </Pressable>
+          <View style={styles.primary}>
+            <RedButton title="Publier maintenant" onPress={handlePublish} loading={loading} />
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -77,12 +101,38 @@ export default function PublicationPreviewPage({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 },
-  cover: { width: '100%', height: 200, borderRadius: 16, marginBottom: 16 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: 8 },
-  description: { fontSize: 15, color: colors.subtitle, marginBottom: 16 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
-  rowLabel: { fontSize: 14, fontWeight: '600', color: colors.text },
-  rowValue: { fontSize: 14, color: colors.subtitle, flexShrink: 1, textAlign: 'right' },
-  error: { color: colors.error, marginTop: 12 },
+  content: { paddingHorizontal: 16, paddingBottom: 24 },
+  banner: {
+    flexDirection: "row", alignItems: "center", gap: 12,
+    backgroundColor: colors.warningBg, borderColor: colors.warning, borderWidth: 1,
+    borderRadius: 16, padding: 14, marginBottom: 16,
+  },
+  bannerText: { flex: 1, color: colors.warning, fontSize: 14 },
+  card: {
+    backgroundColor: "#FFFFFF", borderRadius: 24, padding: 16,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  cardTop: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+  avatar: {
+    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.border,
+    alignItems: "center", justifyContent: "center",
+  },
+  author: { flex: 1, marginLeft: 10 },
+  authorName: { fontSize: 16, fontWeight: "600", color: colors.text },
+  authorRole: { fontSize: 13, color: colors.subtitle },
+  badge: { backgroundColor: colors.badgeBg, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { color: colors.primary, fontSize: 11, fontWeight: "700" },
+  cover: { width: "100%", height: 170, borderRadius: 16, marginBottom: 14 },
+  title: { fontSize: 22, fontWeight: "700", color: colors.text, marginBottom: 8 },
+  description: { fontSize: 15, color: colors.subtitle, lineHeight: 22 },
+  separator: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
+  infoText: { flex: 1, fontSize: 15, color: colors.text },
+  actions: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20 },
+  secondaryButton: {
+    paddingHorizontal: 22, height: 52, borderRadius: 26, backgroundColor: "#FFFFFF",
+    borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center",
+  },
+  secondaryText: { fontSize: 16, fontWeight: "600", color: colors.text },
+  primary: { flex: 1 },
 });

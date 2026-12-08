@@ -121,6 +121,22 @@ const getUser = async (req, res) => {
   }
 };
 
+const getMe = async (req, res) => {
+  try {
+    const user = await userModel.readUserById(pool, { id: req.user.id });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const { password_hash, ...safeUser } = user;
+    return res.status(200).json(safeUser);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 const patchUser = async (req, res) => {
   try {
     const {
@@ -223,4 +239,4 @@ const deleteUser = async (req, res) => {
   }
 };
 
-export { login, register, getUser, patchUser, deleteUser, patchRoleByAdmin };
+export { login, register, getUser, getMe, patchUser, deleteUser, patchRoleByAdmin };
