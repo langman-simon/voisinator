@@ -73,45 +73,68 @@ VALUES
 CREATE TABLE category (
     id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     label VARCHAR(50) NOT NULL UNIQUE,
-    icon VARCHAR(255) NOT NULL,
-    color VARCHAR(7) NOT NULL
+    description VARCHAR(255) NOT NULL,
+    icon VARCHAR(100) NOT NULL,
+    icon_color VARCHAR(7) NOT NULL,
+    icon_background VARCHAR(7) NOT NULL
 );
 
 INSERT INTO category (
     label,
+    description,
     icon,
-    color
+    icon_color,
+    icon_background
 )
 VALUES
     (
-        'Sport',
-        '/backend/src/assets/images/sport_icon.svg',
-        '#FF0000'
+        'Événement',
+        'Fête des voisins, vide-grenier, ruelle festive',
+        'people-outline',
+        '#D16255',
+        '#FBECE9'
     ),
     (
-        'Music',
-        '/backend/src/assets/images/music_icon.svg',
-        '#00FF00'
+        'Activité',
+        'Cours de yoga, club lecture, atelier pain',
+        'book-outline',
+        '#DCA43C',
+        '#FCF5E7'
     ),
     (
-        'Food',
-        '/backend/src/assets/images/food_icon.svg',
-        '#0000FF'
+        'Service',
+        'Aide au jardinage, garde d''animaux, courses',
+        'briefcase-outline',
+        '#43836A',
+        '#E8F3ED'
     ),
     (
-        'Art',
-        '/backend/src/assets/images/art_icon.svg',
-        '#FFFF00'
+        'Entraide',
+        'Perte d''objet, besoin d''un outil en urgence',
+        'information-circle-outline',
+        '#508FCC',
+        '#EAF2FC'
     ),
     (
-        'Technology',
-        '/backend/src/assets/images/technology_icon.svg',
-        '#FF00FF'
+        'Soirée jeux',
+        'Jeux de société, cartes, rires partagés',
+        'game-controller-outline',
+        '#9552B2',
+        '#F3EAF8'
     ),
     (
-        'Travel',
-        '/backend/src/assets/images/travel_icon.svg',
-        '#00FFFF'
+        'Moment festif',
+        'Apéro improvisé, barbecue de quartier',
+        'sparkles-outline',
+        '#D16255',
+        '#FBECE9'
+    ),
+    (
+        'Objet à donner',
+        'Donnez une seconde vie à vos affaires',
+        'gift-outline',
+        '#DCA43C',
+        '#FCF5E7'
     );
 
 

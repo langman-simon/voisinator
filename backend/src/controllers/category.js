@@ -1,8 +1,9 @@
 import * as CategoryModel from "../models/category.js";
+import { pool } from "../database/db.js";
 
 export const getAllCategories = async (req, res) => {
   try {
-    const categories = await CategoryModel.readCategories(req.pool);
+    const categories = await CategoryModel.readCategories(pool);
     res.status(200).json(categories);
   } catch (error) {
     console.error("Error PostgreSQL:", error);
@@ -12,7 +13,7 @@ export const getAllCategories = async (req, res) => {
 
 export const getCategory = async (req, res) => {
   try {
-    const category = await CategoryModel.readCategory(req.pool, req.val.id);
+    const category = await CategoryModel.readCategory(pool, req.val.id);
 
     if (!category) {
       return res.status(404).json({ error: "Category not found" });
@@ -25,13 +26,15 @@ export const getCategory = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
-    const { label, icon, color } = req.val;
+    const { label, description, icon, icon_color, icon_background } = req.val;
 
     const category = await CategoryModel.createCategory(
-      req.pool,
+      pool,
       label,
+      description,
       icon,
-      color,
+      icon_color,
+      icon_background,
     );
     res.status(201).json(category);
   } catch (error) {
@@ -41,18 +44,17 @@ export const createCategory = async (req, res) => {
 
 export const updateCategory = async (req, res) => {
   try {
-    const { label, icon, color } = req.val;
+    const { label, description, icon, icon_color, icon_background } = req.val;
 
     const category = await CategoryModel.updateCategory(
-      req.pool,
+      pool,
       req.val.id,
       label,
+      description,
       icon,
-      color,
+      icon_color,
+      icon_background,
     );
-    if (!category) {
-      return res.status(404).json({ error: "Category not found" });
-    }
     res.status(200).json(category);
   } catch (error) {
     res.status(500).json({ error: "Failed to update category" });
@@ -61,7 +63,7 @@ export const updateCategory = async (req, res) => {
 
 export const deleteCategory = async (req, res) => {
   try {
-    const result = await CategoryModel.deleteCategory(req.pool, req.val.id);
+    const result = await CategoryModel.deleteCategory(pool, req.val.id);
 
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Category not found" });

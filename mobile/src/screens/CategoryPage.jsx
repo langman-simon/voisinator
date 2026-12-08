@@ -1,17 +1,48 @@
 import { StyleSheet, Text, View, FlatList } from "react-native";
+import { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import CategoryCard from "../components/CategoryCard";
 
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
 export default function CategoryPage() {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  async function fetchCategories() {
+    try {
+      const response = await fetch(`${API_URL}/category`);
+
+      console.log("Response status:", response.status);
+
+      if (!response.ok) {
+        throw new Error("Erreur lors de la récupération des catégories");
+      }
+      const data = await response.json();
+      setCategories(data);
+      console.log(data);
+    } catch (error) {
+      console.log("Erreur api :", error.message);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.inner}>
         <Text style={styles.title}>Que voulez-vous publier ?</Text>
         <FlatList
           data={categories}
-          showVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
           persistentScrollbar={false}
           contentContainerStyle={styles.list}
           keyExtractor={(item) => item.id.toString()}
@@ -34,7 +65,7 @@ export default function CategoryPage() {
 
 // IA genertaed but with selection of icon and color by our self
 
-const categories = [
+const categoryDesigns = [
   {
     id: 1,
     title: "Événement",
