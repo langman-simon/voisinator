@@ -1,0 +1,32 @@
+.admin-panel {
+  background: var(--admin-white);
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  padding: 24px;
+}
+.admin-panel h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+.admin-panel p {
+  line-height: 1.5;
+}
+.admin-details {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  margin: 0;
+}
+.admin-details dt {
+  font-weight: 600;
+}
+.admin-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 460px) {
+  .admin-details {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

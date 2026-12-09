@@ -1,28 +1,19 @@
-/* STRUCTURE PRINCIPALE : organise verticalement les différentes
-   sections de la page administrative. */
 .admin-resource-page {
   display: flex;
   flex-direction: column;
+  min-height: calc(100vh - 62px);
   gap: 24px;
   width: 100%;
 }
-
-/* EN-TÊTE : définit l'apparence du titre et de la description. */
 .admin-resource-header h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--admin-text);
+  margin: 0 0 6px;
+  font-size: 30px;
+  letter-spacing: -0.7px;
 }
-
 .admin-resource-header p {
   margin: 0;
-  font-size: 14px;
-  color: #777777;
+  color: var(--admin-muted);
 }
-
-/* BARRE D'OUTILS : répartit les filtres à gauche
-   et les boutons d'action à droite. */
 .admin-resource-toolbar {
   display: flex;
   justify-content: space-between;
@@ -30,65 +21,74 @@
   flex-wrap: wrap;
   gap: 16px;
 }
-
-/* FILTRES : organise horizontalement les champs de recherche
-   et les différents critères de filtrage. */
-.admin-resource-filters {
+.admin-resource-filters,
+.admin-resource-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }
-
-/* ACTIONS : regroupe les boutons propres à la page administrative. */
-.admin-resource-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.admin-resource-filters input,
+.admin-resource-filters select {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: white;
+  color: var(--admin-text);
 }
-
-/* CONTENEUR DU TABLEAU : fournit un espace blanc commun
-   à tous les tableaux et autorise le défilement horizontal. */
 .admin-resource-table {
-  background-color: var(--admin-white);
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
   overflow-x: auto;
 }
-
-/* PAGINATION : centre les contrôles de navigation
-   entre les différentes pages de résultats. */
+.admin-resource-secondary {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 12px;
+}
+.admin-resource-secondary > div {
+  min-width: 0;
+}
 .admin-resource-pagination {
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
 }
-
-/* CHAMPS DE FILTRAGE : uniformise les champs de recherche
-   et les listes déroulantes de la barre d'outils. */
-.admin-resource-filters input,
-.admin-resource-filters select {
-  padding: 10px 14px;
-  border: 1px solid #dddddd;
-  border-radius: 8px;
-  background-color: var(--admin-white);
-  font: inherit;
+.admin-message {
+  margin: 0 0 10px;
+  padding: 16px;
+  border-radius: var(--admin-radius);
+  overflow-wrap: anywhere;
 }
-
-/* BOUTONS D'ACTION : applique l'identité visuelle du backoffice
-   aux actions principales de chaque rubrique. */
-.admin-resource-actions button {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--admin-primary);
-  color: var(--admin-white);
-  font: inherit;
-  cursor: pointer;
+.admin-message.error {
+  background: #fceeeb;
+  color: #84342e;
 }
-
-/* INTERACTION : indique visuellement le survol d'un bouton. */
-.admin-resource-actions button:hover {
-  filter: brightness(0.9);
+.admin-message.success {
+  background: #e9f4ed;
+  color: #285d43;
+}
+.admin-notice,
+.admin-table-state {
+  color: var(--admin-muted);
+  line-height: 1.5;
+}
+.admin-table-state {
+  margin: 0;
+  padding: 14px;
+}
+@media (max-width: 1100px) {
+  .admin-resource-secondary {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .admin-resource-page {
+    min-height: auto;
+  }
 }
