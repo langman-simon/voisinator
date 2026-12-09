@@ -1,21 +1,51 @@
-//Made by AI
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 async function request(path, { method = "GET", body, token } = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || `Erreur ${response.status}`);
+  if (!BASE_URL) {
+    throw new Error("EXPO_PUBLIC_API_URL is not configured");
   }
-  return data;
+
+  const url = `${BASE_URL}${path}`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+
+  console.log(`[API] ${method} ${url}`);
+
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+
+    console.log(`[API] HTTP ${response.status}`);
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(data.message || `Erreur ${response.status}`);
+
+      error.status = response.status;
+
+      throw error;
+    }
+
+    return data;
+  } catch (error) {
+    console.error("[API]", error.message);
+
+    if (error.name === "AbortError") {
+      throw new Error("Le serveur ne répond pas après 10 secondes.");
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export const api = {
