@@ -67,6 +67,29 @@ export const readUserById = async (SQLClient, { id }) => {
   return rows[0];
 };
 
+export const readAllUsers = async (SQLClient) => {
+  const { rows } = await SQLClient.query(
+    `SELECT
+      u.id,
+      u.role_id,
+      u.pseudo,
+      u.first_name,
+      u.name,
+      u.email,
+      u.longitude,
+      u.latitude,
+      u.user_address,
+      u.search_radius_km,
+      u.created_at,
+      r.label AS role_label
+    FROM "user" AS u
+    JOIN role AS r ON u.role_id = r.id
+    ORDER BY u.id ASC`,
+  );
+
+  return rows;
+};
+
 export const readUserByEmail = async (SQLClient, { email }) => {
   const { rows } = await SQLClient.query(
     `SELECT
@@ -142,13 +165,43 @@ export const updateUser = async (
 };
 
 export const deleteUser = async (SQLClient, { id }) => {
-  const { rowCount } = await SQLClient.query(
-    `DELETE FROM "user"
-    WHERE id = $1`,
-    [id],
-  );
+  const client = await SQLClient.connect();
 
-  return rowCount > 0;
+  try {
+    await client.query("BEGIN");
+
+    await client.query(
+      `DELETE FROM participation
+       WHERE user_id = $1
+       OR publication_id IN (
+         SELECT id
+         FROM publication
+         WHERE user_id = $1
+       )`,
+      [id],
+    );
+
+    await client.query(
+      `DELETE FROM publication
+       WHERE user_id = $1`,
+      [id],
+    );
+
+    const { rowCount } = await client.query(
+      `DELETE FROM "user"
+       WHERE id = $1`,
+      [id],
+    );
+
+    await client.query("COMMIT");
+
+    return rowCount > 0;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 export const checkIfUserExistByEmail = async (SQLClient, { email }) => {

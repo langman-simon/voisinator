@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   login,
   getUser,
+  getAllUsers,
   register,
   patchUser,
   deleteUser,
@@ -19,6 +20,7 @@ import { validate } from "../middlewares/validations/validate.js";
 import { checkJWT } from "../middlewares/authentication/checkJWT.js";
 import { checkRole } from "../middlewares/authorization/checkRole.js";
 import { ROLES } from "../constants/roles.js";
+import { checkOwnerOrAdmin } from "../middlewares/authorization/checkOwnerOrAdmin.js";
 
 const router = Router();
 
@@ -30,29 +32,37 @@ router.get(
   checkJWT,
   validate(idValidator, "params"),
   checkRole(ROLES.USER, ROLES.ADMIN),
+  checkOwnerOrAdmin,
   getUser,
 );
+
+router.get("/", checkJWT, checkRole(ROLES.ADMIN), getAllUsers);
+
 router.patch(
   "/:id",
   checkJWT,
+  checkRole(ROLES.USER, ROLES.ADMIN),
   validate(idValidator, "params"),
   validate(patchUserValidator, "body"),
-  checkRole(ROLES.USER, ROLES.ADMIN),
+  checkOwnerOrAdmin,
   patchUser,
 );
+
 router.patch(
   "/:id/role",
   checkJWT,
+  checkRole(ROLES.ADMIN),
   validate(idValidator, "params"),
   validate(patchRoleByAdminValidator, "body"),
-  checkRole(ROLES.ADMIN),
   patchRoleByAdmin,
 );
+
 router.delete(
   "/:id",
   checkJWT,
   validate(idValidator, "params"),
   checkRole(ROLES.USER, ROLES.ADMIN),
+  checkOwnerOrAdmin,
   deleteUser,
 );
 

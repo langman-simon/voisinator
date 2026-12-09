@@ -121,19 +121,17 @@ const getUser = async (req, res) => {
   }
 };
 
-const getMe = async (req, res) => {
+const getAllUsers = async (req, res) => {
   try {
-    const user = await userModel.readUserById(pool, { id: req.user.id });
+    const users = await userModel.readAllUsers(pool);
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    const { password_hash, ...safeUser } = user;
-    return res.status(200).json(safeUser);
+    return res.status(200).json(users);
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ message: "Internal server error" });
+
+    return res.status(500).json({
+      message: "Internal server error",
+    });
   }
 };
 
@@ -152,11 +150,7 @@ const patchUser = async (req, res) => {
 
     let { password } = req.val;
 
-    const { email } = req.user;
-
-    const user = await userModel.readUserByEmail(pool, {
-      email,
-    });
+    const user = await userModel.readUserById(pool, { id });
 
     if (!user) {
       return res.status(404).json({
@@ -213,11 +207,9 @@ const patchRoleByAdmin = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
-    const { email } = req.user;
+    const { id } = req.val;
 
-    const user = await userModel.readUserByEmail(pool, {
-      email,
-    });
+    const user = await userModel.readUserById(pool, { id });
 
     if (!user) {
       return res.status(404).json({
@@ -225,7 +217,6 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    const { id } = user;
     await userModel.deleteUser(pool, { id });
 
     return res.status(200).json({
@@ -233,10 +224,19 @@ const deleteUser = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+
     return res.status(500).json({
       message: "Internal server error",
     });
   }
 };
 
-export { login, register, getUser, getMe, patchUser, deleteUser, patchRoleByAdmin };
+export {
+  login,
+  register,
+  getUser,
+  getAllUsers,
+  patchUser,
+  deleteUser,
+  patchRoleByAdmin,
+};
