@@ -67,3 +67,21 @@ export const createParticipation = async (
     client.release();
   }
 };
+
+export const readAllParticipations = async (SQLClient) => {
+  const { rows } = await SQLClient.query(
+    `SELECT
+       p.id,
+       p.user_id,
+       p.publication_id,
+       p.joined_at,
+       u.pseudo,
+       pub.title AS publication_title
+     FROM participation AS p
+     JOIN "user" AS u ON u.id = p.user_id
+     JOIN publication AS pub ON pub.id = p.publication_id
+     ORDER BY p.id ASC`,
+  );
+
+  return rows;
+};

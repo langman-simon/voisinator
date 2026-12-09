@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { createParticipation } from "../controllers/participation.js";
+import {
+  createParticipation,
+  getAllParticipations,
+} from "../controllers/participation.js";
 import { idValidator } from "../validators/id.js";
 import { validate } from "../middlewares/validations/validate.js";
 import { checkJWT } from "../middlewares/authentication/checkJWT.js";
@@ -15,5 +18,7 @@ router.post(
   checkRole(ROLES.USER, ROLES.ADMIN),
   createParticipation,
 );
+
+router.get("/", checkJWT, checkRole(ROLES.ADMIN), getAllParticipations);
 
 export default router;

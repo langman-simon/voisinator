@@ -47,4 +47,14 @@ const createParticipation = async (req, res) => {
   }
 };
 
-export { createParticipation };
+const getAllParticipations = async (req, res) => {
+  try {
+    const participations = await participationModel.readAllParticipations(pool);
+    return res.status(200).json(participations);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export { createParticipation, getAllParticipations };
