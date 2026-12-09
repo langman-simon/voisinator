@@ -1,0 +1,41 @@
+/* STRUCTURE : organise horizontalement les boutons de navigation
+   et l'indicateur de la page actuelle. */
+.admin-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+
+/* BOUTONS : uniformise l'apparence des contrôles de navigation. */
+.admin-pagination button {
+  padding: 8px 14px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background-color: var(--admin-white);
+  color: var(--admin-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* SURVOL : met en évidence les boutons disponibles. */
+.admin-pagination button:not(:disabled):hover {
+  background-color: var(--admin-primary);
+  border-color: var(--admin-primary);
+  color: var(--admin-white);
+}
+
+/* ÉTAT DÉSACTIVÉ : indique qu'une action de navigation
+   n'est pas disponible. */
+.admin-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* INDICATEUR : affiche la position actuelle dans les résultats
+   et empêche le texte de passer à la ligne. */
+.admin-pagination span {
+  color: #777777;
+  white-space: nowrap;
+}

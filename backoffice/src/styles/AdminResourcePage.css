@@ -1,0 +1,94 @@
+/* STRUCTURE PRINCIPALE : organise verticalement les différentes
+   sections de la page administrative. */
+.admin-resource-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* EN-TÊTE : définit l'apparence du titre et de la description. */
+.admin-resource-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.admin-resource-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #777777;
+}
+
+/* BARRE D'OUTILS : répartit les filtres à gauche
+   et les boutons d'action à droite. */
+.admin-resource-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* FILTRES : organise horizontalement les champs de recherche
+   et les différents critères de filtrage. */
+.admin-resource-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ACTIONS : regroupe les boutons propres à la page administrative. */
+.admin-resource-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* CONTENEUR DU TABLEAU : fournit un espace blanc commun
+   à tous les tableaux et autorise le défilement horizontal. */
+.admin-resource-table {
+  background-color: var(--admin-white);
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+/* PAGINATION : centre les contrôles de navigation
+   entre les différentes pages de résultats. */
+.admin-resource-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+/* CHAMPS DE FILTRAGE : uniformise les champs de recherche
+   et les listes déroulantes de la barre d'outils. */
+.admin-resource-filters input,
+.admin-resource-filters select {
+  padding: 10px 14px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background-color: var(--admin-white);
+  font: inherit;
+}
+
+/* BOUTONS D'ACTION : applique l'identité visuelle du backoffice
+   aux actions principales de chaque rubrique. */
+.admin-resource-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--admin-primary);
+  color: var(--admin-white);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* INTERACTION : indique visuellement le survol d'un bouton. */
+.admin-resource-actions button:hover {
+  filter: brightness(0.9);
+}

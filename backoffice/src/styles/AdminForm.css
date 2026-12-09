@@ -1,0 +1,129 @@
+/* ARRIÈRE-PLAN : recouvre la page et centre le formulaire
+   tout en assombrissant le contenu situé derrière. */
+.admin-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 20px;
+}
+
+/* CONTENEUR : définit les dimensions et l'apparence de la
+   fenêtre modale et autorise son défilement vertical. */
+.admin-form-container {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background-color: var(--admin-white);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* EN-TÊTE : répartit le titre et le bouton de fermeture
+   aux deux extrémités du formulaire. */
+.admin-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.admin-form-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* FERMETURE : présente une croix permettant de quitter
+   le formulaire sans enregistrer les modifications. */
+.admin-form-header button {
+  background: none;
+  border: none;
+  font-size: 26px;
+  color: #777777;
+  cursor: pointer;
+}
+
+/* CHAMPS : organise verticalement les différents champs
+   transmis par la page administrative. */
+.admin-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* LIBELLÉS : associe visuellement chaque intitulé
+   à son champ de saisie. */
+.admin-form-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* SAISIE : uniformise l'apparence des champs textuels,
+   des listes déroulantes et des zones de texte. */
+.admin-form-fields input:not([type="checkbox"]):not([type="radio"]),
+.admin-form-fields select,
+.admin-form-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  font: inherit;
+  background-color: var(--admin-white);
+}
+
+/* FOCUS : indique visuellement le champ en cours de modification. */
+.admin-form-fields input:focus,
+.admin-form-fields select:focus,
+.admin-form-fields textarea:focus {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 1px;
+}
+
+/* ACTIONS : positionne les boutons de validation
+   et d'annulation en bas à droite du formulaire. */
+.admin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* BOUTONS : définit les caractéristiques communes
+   aux différentes actions du formulaire. */
+.admin-form-actions button {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ANNULATION : représente une action secondaire. */
+.admin-form-actions button[type="button"] {
+  background-color: var(--admin-white);
+  border: 1px solid #dddddd;
+  color: var(--admin-text);
+}
+
+/* VALIDATION : représente l'action principale du formulaire. */
+.admin-form-actions button[type="submit"] {
+  background-color: var(--admin-primary);
+  border: 1px solid var(--admin-primary);
+  color: var(--admin-white);
+}
+
+/* ÉTAT DÉSACTIVÉ : indique qu'une action est temporairement
+   indisponible, notamment pendant une requête HTTP. */
+.admin-form-container button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
