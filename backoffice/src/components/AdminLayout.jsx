@@ -1,5 +1,7 @@
+import React from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import "../styles/AdminLayout.css";
+import { useDispatch, useSelector } from "react-redux";
+import { clearCredentials } from "../store/slices/authSlice.js";
 
 const navigation = [
   { label: "Utilisateurs", path: "/admin/users" },
@@ -10,6 +12,9 @@ const navigation = [
 ];
 
 export default function AdminLayout() {
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
@@ -17,8 +22,7 @@ export default function AdminLayout() {
           <h2>Voisinator</h2>
           <span>ADMIN</span>
         </header>
-
-        <nav className="admin-navigation">
+        <nav className="admin-navigation" aria-label="Administration">
           {navigation.map(({ label, path }) => (
             <NavLink
               key={path}
@@ -31,15 +35,17 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-
         <footer className="admin-sidebar-footer">
-          <strong>Administrateur</strong>
-          <button type="button" disabled>
+          <strong>{user?.pseudo || "Administrateur"}</strong>
+          <button
+            type="button"
+            className="admin-text-button"
+            onClick={() => dispatch(clearCredentials())}
+          >
             Se déconnecter
           </button>
         </footer>
       </aside>
-
       <main className="admin-content">
         <Outlet />
       </main>
