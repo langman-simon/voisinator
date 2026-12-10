@@ -10,34 +10,35 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import CategoryCard from "../components/CategoryCard";
+import { getCategories } from "../services/categoryService";
+import ScreenHeader from "../components/ScreenHeader";
+import { useDraft } from "../context/PublicationDraftContext";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
-export default function CategoryPage() {
+export default function CategoryPage({navigation}) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { updateDraft } = useDraft();
+
+  function handleCategoryPress(category) {
+  updateDraft({
+    categoryId: category.id,
+    categoryLabel: category.label,
+  });
+
+  navigation.navigate("CreatePublicationPage1");
+}
 
   async function fetchCategories() {
-    try {
-      const response = await fetch(`${API_URL}/category`);
-
-      console.log("Response status:", response.status);
-
-      if (!response.ok) {
-        throw new Error("Erreur lors de la récupération des catégories");
-      }
-      const data = await response.json();
-      setCategories(data);
-      console.log(data);
-    } catch (error) {
-      console.log("Erreur api :", error.message);
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
+  try {
+    const data = await getCategories();
+    setCategories(data);
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setLoading(false);
   }
-
+}
   useEffect(() => {
     fetchCategories();
   }, []);
@@ -61,7 +62,10 @@ export default function CategoryPage() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.inner}>
-        <Text style={styles.title}>Que voulez-vous publier ?</Text>
+        <ScreenHeader
+          title="Que voulez-vous publier ?"
+          onBack={() => navigation.goBack()}
+        />
         <FlatList
           data={categories}
           showsVerticalScrollIndicator={false}
@@ -76,9 +80,7 @@ export default function CategoryPage() {
                 <Ionicons name={item.icon} size={24} color={item.icon_color} />
               }
               iconBackground={item.icon_background}
-              onPress={() => {
-                console.log(item.label);
-              }}
+              onPress={() => handleCategoryPress(item)}
             />
           )}
         />
@@ -96,14 +98,8 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 24,
   },
   list: {
     paddingBottom: 16,
