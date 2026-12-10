@@ -8,8 +8,9 @@ const createPublicationValidator = vine.create({
   eventEndAt: vine.date({formats: ['iso8601']}),
   eventAddress: vine.string().trim().maxLength(255),
   maxParticipants: vine.number().withoutDecimals().positive().min(1),
-  coverImage: vine.nativeFile().maxSize(1024 * 1024).mimeTypes(['image/png', 'image/jpeg']).optional()
+  coverImage: vine.string().trim().maxLength(255).regex(/^\/uploads\/[\w.-]+$/).optional()
 });
+
 
 const patchPublicationValidator = vine.create({
   userId: vine.number().withoutDecimals().positive().optional(),
@@ -20,7 +21,7 @@ const patchPublicationValidator = vine.create({
   eventEndAt: vine.date({formats: ['iso8601']}).optional(),
   eventAddress: vine.string().trim().maxLength(255).optional(),
   maxParticipants: vine.number().withoutDecimals().positive().min(1),
-  coverImage: vine.nativeFile().maxSize(1024 * 1024).mimeTypes(['image/png', 'image/jpeg']).optional()
+  coverImage: vine.string().trim().maxLength(255).regex(/^\/uploads\/[\w.-]+$/).optional()
 });
 
 const titleValidator = vine.create({

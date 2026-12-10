@@ -10,6 +10,7 @@ import { colors } from "../theme/colors";
 import { useDraft } from "../context/PublicationDraftContext";
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import { imageUrl } from "../services/imageUrl";
 
 export default function PublicationDetailPage({ navigation, route }) {
   const { publicationId } = route.params;
@@ -44,7 +45,7 @@ export default function PublicationDetailPage({ navigation, route }) {
         maxParticipants: String(publication.max_participants),
         categoryId: publication.category_id,
         categoryLabel: publication.category_label,
-        photos: [],
+        photos: publication.cover_image ? [publication.cover_image] : [],
     });
     navigation.navigate("CreatePublicationPage1");
     }
@@ -86,13 +87,13 @@ export default function PublicationDetailPage({ navigation, route }) {
   }
 
   const isOwner = me && me.id === publication.user_id;
-  const hasImage = publication.cover_image?.startsWith("http");
+  const coverUri = imageUrl(publication.cover_image);
 
   return (
     <SafeAreaView style={styles.container}>
       <ScreenHeader title="Détail" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
-        {hasImage && <Image source={{ uri: publication.cover_image }} style={styles.cover} />}
+        {coverUri && <Image source={{ uri: coverUri }} style={styles.cover} />}
 
         <Text style={styles.category}>{publication.category_label || "Événement"}</Text>
         <Text style={styles.title}>{publication.title}</Text>

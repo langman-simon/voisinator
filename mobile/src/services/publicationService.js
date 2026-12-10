@@ -5,7 +5,15 @@ const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
 });
 
+async function resolveCoverImage(draft) {
+  const photo = draft.photos?.[0];
+  if (!photo) return undefined;
+  if (photo.startsWith("/uploads/")) return photo; // photo sur le serveur
+  return uploadImage(photo); // photo pas sur le serveur --> d'abord l'envoyer
+}
+
 export async function addPublication(draft) {
+  const coverImage = await resolveCoverImage(draft);
   const body = {
     categoryId: draft.categoryId ?? 1,
     title: draft.title,
@@ -14,6 +22,7 @@ export async function addPublication(draft) {
     eventEndAt: new Date(draft.endDate).toISOString(),
     eventAddress: draft.address,
     maxParticipants: Number(draft.maxParticipants),
+    coverImage,
   };
 
   const response = await api.post("/publication", body, {
@@ -36,6 +45,8 @@ export function deletePublication(id) {
 }
 
 export async function updatePublication(id, draft) {
+  const coverImage = await resolveCoverImage(draft);
+  
   const body = {
     categoryId: draft.categoryId,
     title: draft.title,
@@ -44,10 +55,31 @@ export async function updatePublication(id, draft) {
     eventEndAt: new Date(draft.endDate).toISOString(),
     eventAddress: draft.address,
     maxParticipants: Number(draft.maxParticipants),
+    coverImage,
   };
 
   const response = await api.patch(`/publication/${id}`, body, {
     headers: { Authorization: `Bearer ${getToken()}` },
   });
   return response.data;
+}
+
+export async function uploadImage(uri) {
+  const isPng = uri.toLowerCase().endsWith(".png");
+
+  const formData = new FormData();
+  formData.append("image", {
+    uri,
+    name: isPng ? "photo.png" : "photo.jpg",
+    type: isPng ? "image/png" : "image/jpeg",
+  });
+
+  const response = await api.post("/upload", formData, {
+    headers: {
+      Authorization: `Bearer ${getToken()}`,
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return response.data.path;
 }

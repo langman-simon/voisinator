@@ -9,13 +9,14 @@ import { formatDateTime } from "../services/dateService";
 import { colors } from "../theme/colors";
 import { useEffect, useState } from "react";
 import { getMe } from "../services/userService"
+import { imageUrl } from "../services/imageUrl";
 
 //Made by AI
 
 export default function PublicationPreviewPage({ navigation }) {
   const { draft, resetDraft } = useDraft();
   const [loading, setLoading] = useState(false);
-  const photo = draft.photos?.[0];
+  const photo = imageUrl(draft.photos?.[0]);
   const [user, setUser] = useState(null);
   const isEdit = !!draft.editingId;
 

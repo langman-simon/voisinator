@@ -1,5 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../theme/colors";
+import { imageUrl } from "../services/imageUrl";
 
 const MONTHS = ["jan", "fév", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
 
@@ -11,12 +12,12 @@ function formatShortDate(isoString) {
 }
 
 export default function PublicationCard({ publication, onPress }) {
-  const hasImage = publication.cover_image?.startsWith("http");
+  const coverUri = imageUrl(publication.cover_image);
 
   return (
     <Pressable onPress={onPress} style={styles.card}>
-      {hasImage ? (
-        <Image source={{ uri: publication.cover_image }} style={styles.image} />
+      {coverUri ? (
+        <Image source={{ uri: coverUri }} style={styles.image} />
       ) : (
         <View style={styles.placeholder}>
           <Text style={styles.letter}>{publication.title.charAt(0).toUpperCase()}</Text>

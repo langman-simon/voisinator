@@ -62,7 +62,8 @@ export default function CreatePublicationPage2({ navigation }) {
         <StepProgress step={2} total={3} />
 
         <PhotoPicker
-          label="Ajouter des photos (optionnel)"
+          max={1}
+          label="Ajouter une photo (optionnel)"
           photos={photos}
           onChange={setPhotos}
         />

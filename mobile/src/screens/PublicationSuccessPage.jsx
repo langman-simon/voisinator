@@ -6,10 +6,11 @@ import RedButton from "../components/RedButton";
 import SecondaryButton from "../components/SecondaryButton";
 import { useDraft } from "../context/PublicationDraftContext";
 import { colors } from "../theme/colors";
+import { imageUrl } from "../services/imageUrl";
 
 export default function PublicationSuccessPage({ navigation, route  }) {
   const { draft, resetDraft } = useDraft();
-  const photoUri = draft.photos?.[0];
+  const photoUri = imageUrl(draft.photos?.[0]);
 
   function handleFinish() {
     navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
