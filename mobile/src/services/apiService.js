@@ -1,53 +1,39 @@
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+import { store } from "../store";
+import { clearCredentials } from "../store/slices/userSlice";
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
 
-async function request(path, { method = "GET", body, token } = {}) {
-  if (!BASE_URL) {
-    throw new Error("EXPO_PUBLIC_API_URL is not configured");
-  }
-
-  const url = `${BASE_URL}${path}`;
+export async function request(path, { method = "GET", body, token, timeoutMs = 15000 } = {}) {
+  if (!BASE_URL) throw new Error("EXPO_PUBLIC_API_URL is not configured");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3000);
-
-  console.log(`[API] ${method} ${url}`);
-
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const form = typeof FormData !== "undefined" && body instanceof FormData;
   try {
-    const response = await fetch(url, {
+    const response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers: {
-        "Content-Type": "application/json",
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
       signal: controller.signal,
     });
-
-    console.log(`[API] HTTP ${response.status}`);
-
-    const data = await response.json().catch(() => ({}));
-
+    const data = await response.json().catch(() => null);
     if (!response.ok) {
-      const error = new Error(data.message || `Erreur ${response.status}`);
-
+      if (response.status === 401 && token && store.getState().user.token === token) {
+        store.dispatch(clearCredentials());
+      }
+      const error = new Error(data?.errors?.map(e => `${e.field}: ${e.message}`).join("\n") || data?.message || data?.error || `Erreur HTTP ${response.status}`);
       error.status = response.status;
-
       throw error;
     }
-
     return data;
   } catch (error) {
-    console.error("[API]", error.message);
-
-    if (error.name === "AbortError") {
-      throw new Error("Le serveur ne répond pas après 10 secondes.");
-    }
-
+    if (controller.signal.aborted) throw new Error(`Le serveur ne répond pas après ${timeoutMs / 1000} secondes.`);
     throw error;
   } finally {
     clearTimeout(timeout);
   }
 }
-
 export const api = {
   get: (path, token) => request(path, { token }),
   post: (path, body, token) => request(path, { method: "POST", body, token }),
