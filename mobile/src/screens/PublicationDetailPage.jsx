@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View, ToastAndroid } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import RedButton from "../components/RedButton";
@@ -58,6 +58,7 @@ export default function PublicationDetailPage({ navigation, route }) {
         onPress: async () => {
           try {
             await deletePublication(publicationId);
+            ToastAndroid.show("Publication supprimée", ToastAndroid.SHORT);
             navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
           } catch (e) {
             Alert.alert("Erreur", e.response?.data?.message || e.message);

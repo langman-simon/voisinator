@@ -1,4 +1,4 @@
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View, ToastAndroid } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../components/ScreenHeader";
@@ -29,6 +29,7 @@ export default function PublicationPreviewPage({ navigation }) {
      if (isEdit) {
       const id = draft.editingId;
       await updatePublication(id, draft);
+      ToastAndroid.show("Modifications enregistrées", ToastAndroid.SHORT);
       resetDraft();
       navigation.reset({
         index: 0,
@@ -46,7 +47,6 @@ export default function PublicationPreviewPage({ navigation }) {
         e.response?.status === 404
           ? "Adresse introuvable, vérifiez-la."
           : e.response?.data?.message || e.message;
-          console.log("RÉPONSE :", JSON.stringify(e.response?.data));
       Alert.alert("Erreur", message);
     } finally {
       setLoading(false);
