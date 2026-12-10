@@ -25,7 +25,12 @@ export default function ResourcePage({
     ([key]) => key !== "add",
   );
 
+  function isDisabled(action, row = selected) {
+    return !action?.execute || (typeof action.disabled === "function" ? action.disabled(row) : Boolean(action.disabled));
+  }
+
   function submit(values = {}) {
+    if (isDisabled(operation)) return;
     return admin.save(
       (token) => operation.execute(token, selected, values),
       operation.success || "Opération effectuée.",
@@ -35,7 +40,7 @@ export default function ResourcePage({
 
   let panel = null;
 
-  if (operation && (selected || mode === "add")) {
+  if (operation && !isDisabled(operation) && (selected || mode === "add")) {
     panel =
       mode === "delete" ? (
         <AdminPanel title={operation.title}>
@@ -67,7 +72,7 @@ export default function ResourcePage({
           key={`${mode}:${selected?.id ?? "new"}`}
           title={operation.title}
           fields={operation.fields}
-          values={mode === "add" ? {} : selected}
+          values={mode === "add" ? {} : (operation.mapValues ? operation.mapValues(selected) : selected)}
           onSubmit={submit}
           onClose={() => admin.open("detail")}
           isSubmitting={saving}
@@ -94,11 +99,23 @@ export default function ResourcePage({
               type="button"
               className="admin-text-button"
               key={key}
-              disabled={saving}
+              disabled={saving || isDisabled(action)}
+              title={isDisabled(action) ? action.reason || "Action indisponible" : undefined}
               onClick={() => admin.open(key)}
             >
               {action.label}
             </button>
+          ))}
+        </div>
+      </AdminPanel>
+    );
+  } else {
+    panel = (
+      <AdminPanel title="Actions">
+        <p>Sélectionnez une ligne pour consulter sa fiche.</p>
+        <div className="admin-form-actions">
+          {editButtons.map(([key, action]) => (
+            <button type="button" className="admin-text-button" key={key} disabled title={action.reason || "Sélectionnez un élément"}>{action.label}</button>
           ))}
         </div>
       </AdminPanel>
@@ -151,7 +168,8 @@ export default function ResourcePage({
             <button
               type="button"
               className="admin-primary"
-              disabled={saving}
+              disabled={saving || isDisabled(operations.add, null)}
+              title={isDisabled(operations.add, null) ? operations.add.reason : undefined}
               onClick={() => admin.open("add", null)}
             >
               {operations.add.label}
