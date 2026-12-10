@@ -14,8 +14,8 @@ export const createPublication = async (
     coverImage,
   },
 ) => {
-  const rows = await SQLClient.query(
-    "INSERT INTO publication (user_id, category_id, title, description, event_start_at, event_end_at, longitude, latitude, event_address, max_participants, cover_image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+  const result  = await SQLClient.query(
+    "INSERT INTO publication (user_id, category_id, title, description, event_start_at, event_end_at, longitude, latitude, event_address, max_participants, cover_image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *",
     [
       userId,
       categoryId,
@@ -30,6 +30,7 @@ export const createPublication = async (
       coverImage,
     ],
   );
+  const rows = result.rows ?? result;
   return rows[0] ?? null;
 };
 

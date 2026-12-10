@@ -12,10 +12,11 @@ import { useDraft } from '../context/PublicationDraftContext';
 //Made by AI
 
 export default function CreatePublicationPage2({ navigation }) {
-  const { updateDraft } = useDraft();
-  const [photos, setPhotos] = useState([]);
-  const [address, setAddress] = useState('');
-  const [maxParticipants, setMaxParticipants] = useState('');
+  const { draft, updateDraft } = useDraft();
+  console.log("DRAFT PAGE 2 :", draft);
+  const [photos, setPhotos] = useState(draft.photos ?? []);
+  const [address, setAddress] = useState(draft.address ?? '');
+  const [maxParticipants, setMaxParticipants] = useState(draft.maxParticipants ?? '');
   const [errors, setErrors] = useState({});
 
   function clearError(field) {

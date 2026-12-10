@@ -23,7 +23,7 @@ router.get("/:title",validate(titleValidator), findPublicationsByTitle);
 router.get("/:latitude/:longitude/:kmRadius", findPublicationsByRadius);
 router.get("/:userId",validate(idValidator, "params"), findPublicationByUserId);
 router.post("/",checkJWT, validate(createPublicationValidator, "body"),addPublication);
-router.patch("/id",validate(idValidator),validate(patchPublicationValidator, "body"), patchPublication);
-router.delete("/:id",validate(idValidator, "params"), deletePublication);
+router.patch("/:id",validate(idValidator),validate(patchPublicationValidator, "body"), patchPublication);
+router.delete("/:id",checkJWT, validate(idValidator, "params"), deletePublication);
 
 export default router;

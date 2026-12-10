@@ -12,6 +12,7 @@ const emptyDraft = {
   maxParticipants: '',
   categoryId: null,
   categoryLabel: '',
+  editingId: null,
 };
 
 const PublicationDraftContext = createContext(null);

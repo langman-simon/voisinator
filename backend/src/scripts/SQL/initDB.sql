@@ -128,6 +128,7 @@ CREATE TABLE publication (
     latitude DOUBLE PRECISION NOT NULL,
     event_address VARCHAR(255) NOT NULL,
     max_participants INTEGER NOT NULL CHECK (max_participants > 0),
+    nb_participations INTEGER NOT NULL DEFAULT 0 CHECK (nb_participations >= 0),
     cover_image VARCHAR(255),
 
     CHECK (event_end_at >= event_start_at)
@@ -144,6 +145,7 @@ INSERT INTO publication (
     latitude,
     event_address,
     max_participants,
+    nb_participations,
     cover_image
 )
 VALUES
@@ -158,6 +160,7 @@ VALUES
         50.4674,
         'rue du code',
         20,
+        1,
         '/backend/src/assets/images/sport_icon.svg'
     ),
     (
@@ -171,6 +174,7 @@ VALUES
         50.8503,
         'rue du code',
         100,
+        0,
         '/backend/src/assets/images/music_icon.svg'
     ),
     (
@@ -184,6 +188,7 @@ VALUES
         50.6326,
         'rue du code',
         50,
+        4,
         '/backend/src/assets/images/food_icon.svg'
     );
 

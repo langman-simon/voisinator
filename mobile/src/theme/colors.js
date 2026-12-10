@@ -11,4 +11,5 @@ export const colors = {
   warningBg: '#FFF6DB',
   warning: '#E8A317',
   badgeBg: '#FBE9E7',
+  successBg: '#E7F0EA',
 };

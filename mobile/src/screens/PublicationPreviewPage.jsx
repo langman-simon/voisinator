@@ -4,18 +4,20 @@ import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../components/ScreenHeader";
 import RedButton from "../components/RedButton";
 import { useDraft } from "../context/PublicationDraftContext";
-import { addPublication } from "../services/publicationService";
+import { addPublication, updatePublication } from "../services/publicationService";
 import { formatDateTime } from "../services/dateService";
 import { colors } from "../theme/colors";
 import { useEffect, useState } from "react";
 import { getMe } from "../services/userService"
+
+//Made by AI
 
 export default function PublicationPreviewPage({ navigation }) {
   const { draft, resetDraft } = useDraft();
   const [loading, setLoading] = useState(false);
   const photo = draft.photos?.[0];
   const [user, setUser] = useState(null);
-
+  const isEdit = !!draft.editingId;
 
   useEffect(() => {
     getMe().then(setUser).catch(() => {});
@@ -24,15 +26,27 @@ export default function PublicationPreviewPage({ navigation }) {
   async function handlePublish() {
     setLoading(true);
     try {
-      await addPublication(draft);
-      Alert.alert("Événement publié", "Vos voisins peuvent maintenant le voir.");
+     if (isEdit) {
+      const id = draft.editingId;
+      await updatePublication(id, draft);
       resetDraft();
-      navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "PublicationDetail", params: { publicationId: id } }],
+      });
+    } else {
+      const publication = await addPublication(draft);
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "PublicationSuccess", params: { publicationId: publication.id } }],
+      });
+    }
     } catch (e) {
       const message =
         e.response?.status === 404
           ? "Adresse introuvable, vérifiez-la."
           : e.response?.data?.message || e.message;
+          console.log("RÉPONSE :", JSON.stringify(e.response?.data));
       Alert.alert("Erreur", message);
     } finally {
       setLoading(false);

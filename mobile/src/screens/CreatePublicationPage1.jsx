@@ -12,11 +12,11 @@ import { useDraft } from '../context/PublicationDraftContext';
 
 //Made by AI
 export default function CreatePublicationPage1({ navigation }) {
-  const { updateDraft } = useDraft();
-  const [title, setTitle] = useState('');
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
-  const [description, setDescription] = useState('');
+  const { draft, updateDraft } = useDraft();
+  const [title, setTitle] = useState(draft.title);
+  const [startDate, setStartDate] = useState(draft.startDate ?? null);
+  const [endDate, setEndDate] = useState(draft.endDate ?? null);
+  const [description, setDescription] = useState(draft.description);
   const [errors, setErrors] = useState({});
 
   function clearError(field) {
@@ -91,7 +91,7 @@ export default function CreatePublicationPage1({ navigation }) {
         keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
-          title="Créer un événement"
+          title={draft.editingId ? "Modifier l'événement" : "Créer un événement"}
           onBack={() => navigation.canGoBack() && navigation.goBack()}
           onMenu={() => {}}
         />

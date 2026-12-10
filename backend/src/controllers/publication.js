@@ -10,13 +10,13 @@ const addPublication = async (req, res) => {
     eventStartAt, 
     eventEndAt, 
     eventAddress, 
-    maxParticipants, 
+    maxParticipants,
     coverImage
   } = req.body;
 
   const userId = req.user.id;
 
-  if (!categoryId || !title || !eventStartAt || !eventEndAt || !eventAddress) {
+  if (!categoryId || !title || !eventStartAt || !eventEndAt || !eventAddress || !maxParticipants) {
     return res.status(400).json({ message: "Champs obligatoires manquants" });
   }
 
@@ -36,7 +36,7 @@ const addPublication = async (req, res) => {
       eventAddress,
       longitude : coords.longitude, 
       latitude : coords.latitude, 
-      maxParticipants, 
+      maxParticipants,
       coverImage
     });
     return res.status(201).json(publication);
@@ -108,6 +108,10 @@ const deletePublication = async (req, res) => {
     const publication = await publicationModel.findPublicationById(pool, {
       id,
     });
+    
+    if (publication.user_id !== req.user.id) {
+      return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
+    }
 
     if (!publication) {
       return res.status(404).json({ message: "Publication introuvable" });
