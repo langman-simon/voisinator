@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import LoginPage from "./src/screens/LoginPage";
 import CreatePublicationNavigator from "./src/navigation/CreatePublicationNavigatior";
+import ExplorerPage from "./src/screens/ExplorerPage";
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();

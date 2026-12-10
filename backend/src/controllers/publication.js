@@ -1,5 +1,6 @@
 import * as publicationModel from "../models/publication.js";
 import * as publicationService from "../services/geolocalisation.js"
+import * as userModel from "../models/user.js";
 import { pool } from "../database/db.js";
 
 const addPublication = async (req, res) => {
@@ -108,7 +109,7 @@ const deletePublication = async (req, res) => {
     const publication = await publicationModel.findPublicationById(pool, {
       id,
     });
-    
+
     if (publication.user_id !== req.user.id) {
       return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
     }
@@ -177,7 +178,7 @@ const findPublicationsByRadius = async(req, res) => {
     latitude, 
     longitude, 
     kmRadius
-  } = req.body;
+  } = req.params;
 
   try{
     const publications = await publicationModel.findPublicationsByRadius(pool, {latitude, longitude, kmRadius});
@@ -188,4 +189,60 @@ const findPublicationsByRadius = async(req, res) => {
     return res.status(500).json({ message: "Erreur serveur" });
   }
 }
-export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius}
+
+//Made by ai
+const findPublicationsForExplore = async (
+  SQLClient,
+  { latitude, longitude, kmRadius, search, categoryId },
+) => {
+  const { rows } = await SQLClient.query(
+    `SELECT * FROM (
+       SELECT p.*,
+         c.label AS category_label,
+         c.color AS category_color,
+         6371 * acos(LEAST(1,
+           cos(radians($1)) * cos(radians(p.latitude)) *
+           cos(radians(p.longitude) - radians($2)) +
+           sin(radians($1)) * sin(radians(p.latitude))
+         )) AS "distanceKm"
+       FROM publication p
+       JOIN category c ON c.id = p.category_id
+       WHERE p.event_end_at >= NOW()
+         AND ($4::text IS NULL OR p.title ILIKE '%' || $4 || '%')
+         AND ($5::int IS NULL OR p.category_id = $5)
+     ) AS r
+     WHERE "distanceKm" <= $3
+     ORDER BY event_start_at ASC`,
+    [latitude, longitude, kmRadius, search, categoryId],
+  );
+  return rows;
+};
+
+//Made by ai
+const explorePublications = async (req, res) => {
+  try {
+    const user = await userModel.readUserById(pool, { id: req.user.id });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const kmRadius = Number(req.query.radiusKm) || user.search_radius_km;
+    const search = req.query.search?.trim() || null;
+    const categoryId = req.query.categoryId ? Number(req.query.categoryId) : null;
+
+    const publications = await publicationModel.findPublicationsForExplore(pool, {
+      latitude: user.latitude,
+      longitude: user.longitude,
+      kmRadius,
+      search,
+      categoryId,
+    });
+
+    return res.status(200).json(publications);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+
+export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications}

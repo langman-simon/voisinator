@@ -8,6 +8,7 @@ import {
   findPublicationsByRadius,
   findPublicationsByTitle,
   findPublicationByUserId,
+  explorePublications
 } from "../controllers/publication.js";
 import { createPublicationValidator, patchPublicationValidator, titleValidator} from "../validators/publication.js";
 import { idValidator } from "../validators/id.js";
@@ -17,6 +18,7 @@ import { checkJWT } from "../middlewares/authentication/checkJWT.js";
 //import { authorization } from "../middlewares/authorization";
 
 const router = Router();
+router.get("/explore", checkJWT, explorePublications);
 router.get("/:id",checkJWT, /*authorization(ROLES.USER),*/ validate(idValidator, "params"), findPublicationById);
 router.get("/:categoryId",validate(idValidator, "params"), findPublicationByCategoryId);
 router.get("/:title",validate(titleValidator), findPublicationsByTitle);
