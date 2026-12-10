@@ -2,21 +2,18 @@ import vine from "@vinejs/vine";
 
 const createCategorySchema = vine.create({
   label: vine.string().trim().maxLength(50),
-  icon: vine
-    .nativeFile()
-    .maxSize(1024 * 1024)
-    .mimeType(["image/png", "image/svg+xml"]),
-  color: vine.string().trim().hexCode(),
+  description: vine.string().trim().maxLength(255),
+  icon: vine.string().trim().maxLength(100),
+  icon_color: vine.string().trim().hexCode(),
+  icon_background: vine.string().trim().hexCode(),
 });
 
 const patchCategorySchema = vine.create({
   label: vine.string().trim().maxLength(50).optional(),
-  icon: vine
-    .nativeFile()
-    .maxSize(1024 * 1024)
-    .mimeType(["image/png", "image/svg+xml"])
-    .optional(),
-  color: vine.string().hexCode().optional(),
+  description: vine.string().trim().maxLength(255).optional(),
+  icon: vine.string().trim().maxLength(100).optional(),
+  icon_color: vine.string().trim().hexCode().optional(),
+  icon_background: vine.string().trim().hexCode().optional(),
 });
 
 export { createCategorySchema, patchCategorySchema };
