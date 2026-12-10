@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ResourcePage from "../components/ResourcePage.jsx";
 import { userResource } from "../store/slices/userSlice.js";
-import { roleResource } from "../store/slices/roleSlice.js";
+import { rolesFromUsers } from "../services/roleService.js";
 import { clearCredentials } from "../store/slices/authSlice.js";
 import * as userService from "../services/userService.js";
 
@@ -94,15 +94,12 @@ const createFields = [
 
 export default function Users() {
   const dispatch = useDispatch();
-  const { items: roles, error: roleError } = useSelector(
-    (state) => state.roles,
-  );
+  const users = useSelector((state) => state.users.items);
+  const roles = rolesFromUsers(users);
   const currentUserId = useSelector((state) => state.auth.user?.id);
-
-  useEffect(() => {
-    const request = dispatch(roleResource.load());
-    return () => request.abort();
-  }, [dispatch]);
+  const lastAdmin = (row) =>
+    row?.role_label === "admin" &&
+    users.filter((user) => user.role_label === "admin").length <= 1;
 
   const operations = {
     add: {
@@ -115,47 +112,53 @@ export default function Users() {
     edit: {
       label: "Modifier",
       title: "Modifier un utilisateur",
-      fields: editFields,
+      fields: [
+        ...editFields,
+        ...createFields
+          .filter((field) => field.type === "password")
+          .map((field) => ({ ...field, required: false, omitEmpty: true })),
+      ],
       execute: (token, user, data) =>
         userService.updateUser(token, user.id, data),
       success: "Utilisateur modifié.",
     },
-    ...(roles.length > 0
-      ? {
-          role: {
-            label: "Modifier le rôle",
-            title: "Modifier le rôle",
-            fields: [
-              {
-                name: "role_id",
-                label: "Rôle",
-                type: "select",
-                required: true,
-                options: roles.map((role) => ({
-                  value: role.id,
-                  label: role.label,
-                })),
-              },
-            ],
-            execute: async (token, user, data) => {
-              const roleId = Number(data.role_id);
-              await userService.updateUserRole(token, user.id, {
-                role_id: roleId,
-              });
+    role: {
+      disabled: (row) => roles.length < 2 || lastAdmin(row),
+      reason: "Aucun autre rôle connu ou dernier administrateur.",
+      label: "Modifier le rôle",
+      title: "Modifier le rôle",
+      fields: [
+        {
+          name: "role_id",
+          label: "Rôle",
+          type: "select",
+          required: true,
+          numeric: true,
+          options: roles.map((role) => ({
+            value: role.id,
+            label: role.label,
+          })),
+        },
+      ],
+      execute: async (token, user, data) => {
+        const roleId = Number(data.role_id);
+        await userService.updateUserRole(token, user.id, {
+          role_id: roleId,
+        });
 
-              if (
-                user.id === currentUserId &&
-                roles.find((role) => Number(role.id) === roleId)?.label !==
-                  "admin"
-              ) {
-                dispatch(clearCredentials());
-              }
-            },
-            success: "Rôle modifié.",
-          },
+        if (
+          user.id === currentUserId &&
+          roles.find((role) => Number(role.id) === roleId)?.label !== "admin"
+        ) {
+          dispatch(clearCredentials());
         }
-      : {}),
+      },
+      success: "Rôle modifié.",
+    },
     delete: {
+      disabled: lastAdmin,
+      reason:
+        "Le dernier administrateur ne peut pas être supprimé depuis cette interface.",
       label: "Supprimer",
       title: "Supprimer un utilisateur",
       warning:
@@ -187,7 +190,7 @@ export default function Users() {
         },
       ]}
       operations={operations}
-      notice={roleError ? `Chargement des rôles : ${roleError}` : undefined}
+      notice="Les rôles proposés proviennent des comptes existants. L’e-mail ne peut pas être modifié via l’API. Le dernier administrateur est protégé dans cette interface uniquement."
     />
   );
 }
