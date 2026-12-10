@@ -71,7 +71,7 @@ export default function useAdminResource(
     if (success) {
       setMode("detail");
       if (remove) setSelectedId(null);
-      setMessage(successMessage);
+      setMessage(success.refreshed ? successMessage : `${successMessage} Le rechargement a échoué ; utilisez Actualiser.`);
     }
 
     return success;

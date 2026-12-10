@@ -81,7 +81,7 @@ export function createResourceSlice(name, fetchAll) {
           if (state.requestId !== action.meta.requestId) return;
           state.loading = false;
           state.requestId = null;
-          state.error = action.payload || action.error.message;
+          state.error = action.meta.aborted ? null : (action.payload || action.error.message);
         });
     },
   });
@@ -98,9 +98,10 @@ export function createResourceSlice(name, fetchAll) {
 
       if (getState()[name].mutationId !== id) return false;
 
-      await dispatch(load());
+      const result = await dispatch(load());
+      if (getState()[name].mutationId !== id) return false;
       dispatch(slice.actions.mutationFinished(id));
-      return true;
+      return { refreshed: load.fulfilled.match(result) };
     } catch (error) {
       handleUnauthorized(error, token, dispatch, getState);
       dispatch(
