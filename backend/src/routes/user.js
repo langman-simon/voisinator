@@ -26,7 +26,7 @@ const router = Router();
 
 router.post("/login", validate(loginValidator, "body"), login);
 router.post("/register", validate(createUserValidator, "body"), register);
-router.get("/me", checkJWT, getMe);
+router.get("/me", checkJWT, checkRole(ROLES.USER, ROLES.ADMIN), getMe);
 router.get(
   "/:id",
   checkJWT,
@@ -43,8 +43,8 @@ router.patch(
   checkJWT,
   checkRole(ROLES.USER, ROLES.ADMIN),
   validate(idValidator, "params"),
-  validate(patchUserValidator, "body"),
   checkOwnerOrAdmin,
+  validate(patchUserValidator, "body"),
   patchUser,
 );
 

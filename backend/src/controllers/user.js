@@ -2,6 +2,7 @@ import * as userModel from "../models/user.js";
 import { readRoleByLabel } from "../models/role.js";
 import { pool } from "../database/db.js";
 import { hashPassword, verifyPassword } from "../services/password.js";
+import { getGeocodeFromAdress } from "../services/geolocalisation.js";
 import jwt from "jsonwebtoken";
 import { ROLES } from "../constants/roles.js";
 
@@ -50,9 +51,20 @@ const login = async (req, res) => {
   }
 };
 
+const getMe = async (req, res) => {
+  try {
+    const user = req.authenticatedUser;
+    if (!user) return res.status(401).json({ message: "User not found" });
+    return res.status(200).json(user);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 const register = async (req, res) => {
   try {
-    const {
+    let {
       pseudo,
       first_name,
       name,
@@ -81,6 +93,16 @@ const register = async (req, res) => {
 
     const { id } = role;
 
+    if ((latitude == null) !== (longitude == null)) {
+      return res.status(400).json({ message: "Latitude and longitude must be provided together" });
+    }
+
+    if (latitude == null && longitude == null) {
+      const coords = await getGeocodeFromAdress(user_address);
+      if (!coords) return res.status(400).json({ message: "Adresse introuvable" });
+      ({ latitude, longitude } = coords);
+    }
+
     password = await hashPassword(password);
 
     await userModel.createUser(pool, {
@@ -98,6 +120,9 @@ const register = async (req, res) => {
 
     return res.status(201).json({ message: "User added successfully" });
   } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "User already exists" });
+    }
     console.error(error);
     return res.status(500).json({
       message: "Internal server error",
@@ -137,7 +162,7 @@ const getAllUsers = async (req, res) => {
 
 const patchUser = async (req, res) => {
   try {
-    const {
+    let {
       id,
       pseudo,
       first_name,
@@ -156,6 +181,16 @@ const patchUser = async (req, res) => {
       return res.status(404).json({
         message: "User not found",
       });
+    }
+
+    if ((latitude == null) !== (longitude == null)) {
+      return res.status(400).json({ message: "Latitude and longitude must be provided together" });
+    }
+
+    if (user_address !== undefined && user_address !== user.user_address && latitude == null && longitude == null) {
+      const coords = await getGeocodeFromAdress(user_address);
+      if (!coords) return res.status(400).json({ message: "Adresse introuvable" });
+      ({ latitude, longitude } = coords);
     }
 
     if (password !== undefined && password !== null) {
@@ -236,6 +271,7 @@ export {
   register,
   getUser,
   getAllUsers,
+  getMe,
   patchUser,
   deleteUser,
   patchRoleByAdmin,
