@@ -1,5 +1,15 @@
-import { api } from "./apiService";
+import axios from "axios";
 
-export const getCategories = () => api.get("/category");
+const api = axios.create({
+  baseURL: process.env.EXPO_PUBLIC_API_URL,
+});
 
-export const getCategoryById = (id) => api.get(`/category/${id}`);
+export async function getCategories() {
+  const response = await api.get("/category");
+  return response.data;
+}
+
+export async function getCategoryById(id) {
+  const response = await api.get(`/category/${id}`);
+  return response.data;
+}
