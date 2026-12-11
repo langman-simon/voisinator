@@ -8,6 +8,9 @@ import {
 
 import { idValidator } from "../validators/id.js";
 import { validate } from "../middlewares/validations/validate.js";
+import { checkJWT } from "../middlewares/auth/checkJWT.js";
+import { checkRole } from "../middlewares/auth/checkRole.js";
+import { ROLES } from "../constants/roles.js";
 
 const router = Router();
 
@@ -19,17 +22,23 @@ router.get(
 );
 router.post(
   "/",
+  checkJWT,
+  checkRole(ROLES.ADMIN),
   validate(createCategorySchema, "body"),
   CategoryController.createCategory,
 );
 router.patch(
   "/:id",
+  checkJWT,
+  checkRole(ROLES.ADMIN),
   validate(idValidator, "params"),
   validate(patchCategorySchema, "body"),
   CategoryController.updateCategory,
 );
 router.delete(
   "/:id",
+  checkJWT,
+  checkRole(ROLES.ADMIN),
   validate(idValidator, "params"),
   CategoryController.deleteCategory,
 );
