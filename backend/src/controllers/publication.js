@@ -127,8 +127,9 @@ const deletePublication = async (req, res) => {
 
 const findPublicationById = async(req, res) => {
   const id  = req.params.id;
+  const userId = req.user.id
   try{
-    const publication = await publicationModel.findPublicationById(pool, {id});
+    const publication = await publicationModel.findPublicationById(pool, {id, userId});
     if(!publication) return res.status(404).json({message: "Publication introuvable"});
     return res.status(200).json(publication);
   } catch(error){
@@ -229,13 +230,13 @@ const explorePublications = async (req, res) => {
     const kmRadius = Number(req.query.radiusKm) || user.search_radius_km;
     const search = req.query.search?.trim() || null;
     const categoryId = req.query.categoryId ? Number(req.query.categoryId) : null;
-
     const publications = await publicationModel.findPublicationsForExplore(pool, {
       latitude: user.latitude,
       longitude: user.longitude,
       kmRadius,
       search,
       categoryId,
+      userId: req.user.id,
     });
 
     return res.status(200).json(publications);
@@ -245,4 +246,57 @@ const explorePublications = async (req, res) => {
   }
 };
 
-export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications}
+const participate = async (req, res) => {
+  try {
+    const publicationId = Number(req.params.id);
+    const userId = req.user.id;
+
+    const participation = await publicationModel.joinPublication(pool, {
+      userId,
+      publicationId,
+    });
+
+    if (participation) {
+      return res.status(201).json({ message: "Participation enregistrée" });
+    }
+
+    // Échec : on cherche la raison pour répondre clairement
+    const publication = await publicationModel.findPublicationById(pool, {
+      id: publicationId,
+    });
+    if (!publication) {
+      return res.status(404).json({ message: "Publication introuvable" });
+    }
+    if (publication.user_id === userId) {
+      return res.status(403).json({ message: "Tu es l'auteur de cet événement" });
+    }
+    if (await publicationModel.isParticipating(pool, { userId, publicationId })) {
+      return res.status(409).json({ message: "Tu participes déjà à cet événement" });
+    }
+    if (publication.nb_participations >= publication.max_participants) {
+      return res.status(409).json({ message: "Événement complet" });
+    }
+    return res.status(409).json({ message: "Événement terminé" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const unparticipate = async (req, res) => {
+  try {
+    const removed = await publicationModel.leavePublication(pool, {
+      userId: req.user.id,
+      publicationId: Number(req.params.id),
+    });
+    if (!removed) {
+      return res.status(404).json({ message: "Tu ne participes pas à cet événement" });
+    }
+    return res.status(200).json({ message: "Participation annulée" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate}

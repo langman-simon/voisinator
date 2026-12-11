@@ -1,9 +1,9 @@
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View, ToastAndroid } from "react-native";
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View, ToastAndroid, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import RedButton from "../components/RedButton";
 import LinkButton from "../components/LinkButton";
-import { getPublicationById, deletePublication } from "../services/publicationService";
+import { getPublicationById, deletePublication, participate, unparticipate } from "../services/publicationService";
 import { getMe } from "../services/userService";
 import { formatDateTime } from "../services/dateService";
 import { colors } from "../theme/colors";
@@ -17,6 +17,7 @@ export default function PublicationDetailPage({ navigation, route }) {
   const [publication, setPublication] = useState(null);
   const [me, setMe] = useState(null);
   const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
   const { updateDraft, resetDraft } = useDraft();
 
   useFocusEffect(useCallback(() => { resetDraft(); }, []));
@@ -33,6 +34,45 @@ export default function PublicationDetailPage({ navigation, route }) {
     }
     load();
   }, [publicationId]);
+
+  async function refresh() {
+  setPublication(await getPublicationById(publicationId));
+}
+
+async function handleParticipate() {
+  setSaving(true);
+  try {
+    await participate(publicationId);
+    ToastAndroid.show("Participation enregistrée", ToastAndroid.SHORT);
+  } catch (e) {
+    Alert.alert("Impossible de participer", e.response?.data?.message || e.message);
+  } finally {
+    await refresh().catch(() => {}); // on recharge toujours : compteur et bouton à jour
+    setSaving(false);
+  }
+}
+
+  function handleLeave() {
+    Alert.alert("Annuler la participation", "Voulez-vous vous désinscrire de cet événement ?", [
+      { text: "Non", style: "cancel" },
+      {
+        text: "Me désinscrire",
+        style: "destructive",
+        onPress: async () => {
+          setSaving(true);
+          try {
+            await unparticipate(publicationId);
+            ToastAndroid.show("Participation annulée", ToastAndroid.SHORT);
+          } catch (e) {
+            Alert.alert("Erreur", e.response?.data?.message || e.message);
+          } finally {
+            await refresh().catch(() => {});
+            setSaving(false);
+          }
+        },
+      },
+    ]);
+  }
 
   function handleEdit() {
     updateDraft({
@@ -88,6 +128,10 @@ export default function PublicationDetailPage({ navigation, route }) {
 
   const isOwner = me && me.id === publication.user_id;
   const coverUri = imageUrl(publication.cover_image);
+  const isFull = publication.nb_participations >= publication.max_participants;
+  const joined = !!publication.is_participating;
+  const buttonLabel = joined ? "Participation enregistrée ✓" : isFull ? "Complet" : "Participer";
+  const buttonDisabled = saving || (isFull && !joined);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -105,6 +149,27 @@ export default function PublicationDetailPage({ navigation, route }) {
 
         {!!publication.description && (
           <Text style={styles.description}>{publication.description}</Text>
+        )}
+        {!isOwner && (
+          <Pressable
+            onPress={joined ? handleLeave : handleParticipate}
+            disabled={buttonDisabled}
+            style={[
+              styles.joinButton,
+              joined && styles.joinButtonJoined,
+              isFull && !joined && styles.joinButtonDisabled,
+            ]}
+          >
+            <Text
+              style={[
+                styles.joinText,
+                joined && styles.joinTextJoined,
+                isFull && !joined && styles.joinTextDisabled,
+              ]}
+            >
+              {buttonLabel}
+            </Text>
+          </Pressable>
         )}
 
         {isOwner && (
@@ -130,4 +195,13 @@ const styles = StyleSheet.create({
   participants: { color: colors.success, fontSize: 15, fontWeight: "600", marginTop: 20 },
   description: { fontSize: 15, color: colors.subtitle, lineHeight: 22, marginTop: 14 },
   actions: { marginTop: 28 },
+  joinButton: {
+  marginTop: 28, height: 52, borderRadius: 26, backgroundColor: colors.primary,
+  alignItems: "center", justifyContent: "center",
+  },
+  joinButtonJoined: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: colors.primary },
+  joinButtonDisabled: { backgroundColor: colors.track },
+  joinText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  joinTextJoined: { color: colors.primary },
+  joinTextDisabled: { color: colors.subtitle },
 });

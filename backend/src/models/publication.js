@@ -106,10 +106,16 @@ export const updatePublication = async (
   await SQLClient.query(query, values);
 };
 
-export const findPublicationById = async (SQLClient, { id }) => {
+export const findPublicationById = async (SQLClient, { id, userId }) => {
   const { rows } = await SQLClient.query(
-    "SELECT * FROM publication WHERE id = $1",
-    [id],
+    `SELECT p.*,
+       EXISTS (
+         SELECT 1 FROM participation
+         WHERE publication_id = p.id AND user_id = $2
+       ) AS is_participating
+     FROM publication p
+     WHERE p.id = $1`,
+    [id, userId ?? null],
   );
   return rows[0];
 };
@@ -166,4 +172,78 @@ export const deletePublication = async (SQLClient, { id }) => {
     [id],
   );
   return rowCount > 0;
+};
+
+export const findPublicationsForExplore = async (
+  SQLClient,
+  { latitude, longitude, kmRadius, search, categoryId, userId },
+) => {
+  const { rows } = await SQLClient.query(
+    `SELECT * FROM (
+       SELECT p.*,
+         c.label AS category_label,
+         6371 * acos(LEAST(1,
+           cos(radians($1)) * cos(radians(p.latitude)) *
+           cos(radians(p.longitude) - radians($2)) +
+           sin(radians($1)) * sin(radians(p.latitude))
+         )) AS "distanceKm"
+       FROM publication p
+       JOIN category c ON c.id = p.category_id
+       WHERE p.event_end_at >= NOW()
+         AND p.user_id <> $6
+         AND ($4::text IS NULL OR p.title ILIKE '%' || $4::text || '%')
+         AND ($5::int IS NULL OR p.category_id = $5::int)
+     ) AS p
+     WHERE "distanceKm" <= $3
+     ORDER BY event_start_at ASC`,
+    [latitude, longitude, kmRadius, search ?? null, categoryId ?? null, userId],
+  );
+  return rows;
+};
+
+export const joinPublication = async (SQLClient, { userId, publicationId }) => {
+  const { rows } = await SQLClient.query(
+    `WITH updated AS (
+       UPDATE publication
+       SET nb_participations = nb_participations + 1
+       WHERE id = $2
+         AND user_id <> $1
+         AND nb_participations < max_participants
+         AND event_end_at >= NOW()
+         AND NOT EXISTS (
+           SELECT 1 FROM participation
+           WHERE user_id = $1 AND publication_id = $2
+         )
+       RETURNING id
+     )
+     INSERT INTO participation (user_id, publication_id)
+     SELECT $1, id FROM updated
+     RETURNING *`,
+    [userId, publicationId],
+  );
+  return rows[0] ?? null;
+};
+
+export const leavePublication = async (SQLClient, { userId, publicationId }) => {
+  const { rows } = await SQLClient.query(
+    `WITH deleted AS (
+       DELETE FROM participation
+       WHERE user_id = $1 AND publication_id = $2
+       RETURNING publication_id
+     )
+     UPDATE publication
+     SET nb_participations = nb_participations - 1
+     WHERE id IN (SELECT publication_id FROM deleted)
+     RETURNING id`,
+    [userId, publicationId],
+  );
+  return rows.length > 0;
+};
+
+export const isParticipating = async (SQLClient, { userId, publicationId }) => {
+  const { rows } = await SQLClient.query(
+    "SELECT 1 FROM participation WHERE user_id = $1 AND publication_id = $2",
+    [userId, publicationId],
+  );
+  return rows.length > 0;
 };

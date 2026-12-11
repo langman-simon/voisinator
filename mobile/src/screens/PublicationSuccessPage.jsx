@@ -13,7 +13,7 @@ export default function PublicationSuccessPage({ navigation, route  }) {
   const photoUri = imageUrl(draft.photos?.[0]);
 
   function handleFinish() {
-    navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
+    navigation.reset({ index: 0, routes: [{ name: "Root", params: { screen: "Explorer" } }]});
     resetDraft();
   }
 

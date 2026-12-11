@@ -99,7 +99,7 @@ INSERT INTO publication (
 )
 VALUES
     (1, 1, 'Soccer Match', 'Join us for a friendly soccer match!',
-     '2026-12-10 14:00:00', '2026-12-10 17:00:00',
+     '2026-12-10 14:00:00', '2026-12-30 17:00:00',
      4.8675, 50.4674, 'rue du code', 20, 1, '/backend/src/assets/images/sport_icon.svg'),
     (2, 2, 'Live Concert', 'Experience an amazing live concert!',
      '2026-12-15 19:00:00', '2026-12-15 23:00:00',
@@ -135,7 +135,7 @@ VALUES
 CREATE TABLE participation (
     id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     user_id INTEGER NOT NULL REFERENCES "user"(id),
-    publication_id INTEGER NOT NULL REFERENCES publication(id),
+    publication_id INTEGER NOT NULL REFERENCES publication(id) ON DELETE CASCADE,
     joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, publication_id)
 );

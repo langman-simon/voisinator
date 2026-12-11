@@ -64,22 +64,44 @@ export async function updatePublication(id, draft) {
   return response.data;
 }
 
-export async function uploadImage(uri) {
-  const isPng = uri.toLowerCase().endsWith(".png");
+  export async function uploadImage(uri) {
+    const isPng = uri.toLowerCase().endsWith(".png");
 
-  const formData = new FormData();
-  formData.append("image", {
-    uri,
-    name: isPng ? "photo.png" : "photo.jpg",
-    type: isPng ? "image/png" : "image/jpeg",
-  });
+    const formData = new FormData();
+    formData.append("image", {
+      uri,
+      name: isPng ? "photo.png" : "photo.jpg",
+      type: isPng ? "image/png" : "image/jpeg",
+    });
 
-  const response = await api.post("/upload", formData, {
-    headers: {
-      Authorization: `Bearer ${getToken()}`,
-      "Content-Type": "multipart/form-data",
+    const response = await api.post("/upload", formData, {
+      headers: { Authorization: `Bearer ${getToken()}` }, // pas de Content-Type à la main
+      transformRequest: (data) => data,                    // axios n'y touche pas
+    });
+
+    return response.data.path;
+}
+
+export async function explorePublications({ radiusKm, search, categoryId }) {
+  const response = await api.get("/publication/explore", {
+    params: {
+      radiusKm,
+      search: search || undefined,
+      categoryId: categoryId ?? undefined,
     },
+    headers: { Authorization: `Bearer ${getToken()}` },
   });
+  return response.data;
+}
 
-  return response.data.path;
+export function participate(id) {
+  return api.post(`/publication/${id}/participate`, null, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+}
+
+export function unparticipate(id) {
+  return api.delete(`/publication/${id}/participate`, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
 }

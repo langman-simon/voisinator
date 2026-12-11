@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import PublicationCard from "../components/PublicationCard";
 import { explorePublications } from "../services/publicationService";
-//import { getCategories } from "../services/categoryService";
+import { getCategories } from "../services/categoryService";
 import { getMe } from "../services/userService";
 import { colors } from "../theme/colors";
 
@@ -23,13 +23,14 @@ export default function ExplorerPage({ navigation }) {
   useEffect(() => {
     async function init() {
       try {
-        //const [cats, me] = await Promise.all([getCategories(), getMe()]);
+        const [cats, me] = await Promise.all([getCategories(), getMe()]);
         const defaultRadius = Math.min(50, Math.max(1, me.search_radius_km));
         setCategories(cats);
         setRadius(defaultRadius);
         setSliderValue(defaultRadius);
       } catch (e) {
-        setError(e.response?.data?.message || e.message);
+        setError("INIT : " + e.message);
+        //setError(e.response?.data?.message || e.message);
         setLoading(false);
       }
     }
@@ -45,7 +46,8 @@ export default function ExplorerPage({ navigation }) {
         setPublications(data);
         setError(null);
       } catch (e) {
-        setError(e.response?.data?.message || e.message);
+        setError("FETCH : " + e.message);
+        //setError(e.response?.data?.message || e.message);
       } finally {
         setLoading(false);
       }

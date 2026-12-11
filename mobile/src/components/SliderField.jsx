@@ -18,7 +18,7 @@ export default function SliderField({
       <View style={styles.row}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.value}>
-          {value} {unit}
+          {startValue} {unit}
         </Text>
       </View>
 

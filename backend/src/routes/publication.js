@@ -8,7 +8,9 @@ import {
   findPublicationsByRadius,
   findPublicationsByTitle,
   findPublicationByUserId,
-  explorePublications
+  explorePublications,
+  participate,
+  unparticipate,
 } from "../controllers/publication.js";
 import { createPublicationValidator, patchPublicationValidator, titleValidator} from "../validators/publication.js";
 import { idValidator } from "../validators/id.js";
@@ -27,5 +29,6 @@ router.get("/:userId",validate(idValidator, "params"), findPublicationByUserId);
 router.post("/",checkJWT, validate(createPublicationValidator, "body"),addPublication);
 router.patch("/:id",validate(idValidator),validate(patchPublicationValidator, "body"), patchPublication);
 router.delete("/:id",checkJWT, validate(idValidator, "params"), deletePublication);
-
+router.post("/:id/participate", checkJWT, validate(idValidator, "params"), participate);
+router.delete("/:id/participate", checkJWT, validate(idValidator, "params"), unparticipate);
 export default router;
