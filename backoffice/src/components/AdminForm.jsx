@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import AdminPanel from "./AdminPanel.jsx";
 import "../styles/AdminForm.css";
+import IconPicker from "./IconPicker.jsx";
 
 export default function AdminForm({ title, fields, values = {}, onSubmit, onClose, isSubmitting }) {
   const [error, setError] = useState(null);
@@ -13,6 +14,12 @@ export default function AdminForm({ title, fields, values = {}, onSubmit, onClos
     const data = {};
     for (const field of fields) {
       const value = formData.get(field.name);
+      
+      if (!field.disabled && field.type === "icon" && field.required && !value) {
+        setError("Veuillez sélectionner une icône.");
+        return;
+      }
+
       if (field.disabled || value === null || (value === "" && field.omitEmpty)) continue;
       data[field.name] = field.type === "number" || field.numeric ? Number(value) : value;
     }
@@ -43,7 +50,10 @@ export default function AdminForm({ title, fields, values = {}, onSubmit, onClos
             return (
               <label key={field.name}>
                 {field.label}
-                {field.type === "select" ? (
+                {field.type === "icon" ? (
+                  <IconPicker {...common} />
+                ) :
+                field.type === "select" ? (
                   <select {...common}>
                     <option value="" disabled>Choisir</option>
                     {field.options.map((option) => (

@@ -18,13 +18,13 @@ export default function CategoryPage({navigation}) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { updateDraft } = useDraft();
+  // const { updateDraft } = useDraft();
 
   function handleCategoryPress(category) {
-  updateDraft({
+  /*updateDraft({
     categoryId: category.id,
     categoryLabel: category.label,
-  });
+  });*/
 
   navigation.navigate("CreatePublicationPage1");
 }
