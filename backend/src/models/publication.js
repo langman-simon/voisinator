@@ -128,10 +128,17 @@ export const findPublicationsByTitle = async (SQLClient, { title }) => {
   return rows;
 };
 
-export const findPublicationsByUserId = async (SQLClient, { userId }) => {
+export const findPublicationsByUserId = async (SQLClient, { userId, search }) => {
   const { rows } = await SQLClient.query(
-    "SELECT * from publication WHERE user_id = $1",
-    [userId],
+    `SELECT p.*, c.label AS category_label
+     FROM publication p
+     JOIN category c ON c.id = p.category_id
+     WHERE p.user_id = $1
+       AND ($2::text IS NULL
+            OR p.title ILIKE '%' || $2::text || '%'
+            OR p.description ILIKE '%' || $2::text || '%')
+     ORDER BY p.event_start_at DESC`,
+    [userId, search ?? null],
   );
   return rows;
 };

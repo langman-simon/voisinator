@@ -105,3 +105,11 @@ export function unparticipate(id) {
     headers: { Authorization: `Bearer ${getToken()}` },
   });
 }
+
+export async function getMyPublications({ search } = {}) {
+  const response = await api.get("/publication/mine", {
+    params: { search: search || undefined },
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+  return response.data;
+}

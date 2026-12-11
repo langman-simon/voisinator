@@ -299,4 +299,18 @@ const unparticipate = async (req, res) => {
   }
 };
 
-export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate}
+const myPublications = async (req, res) => {
+  try {
+    const search = req.query.search?.trim() || null;
+    const publications = await publicationModel.findPublicationsByUserId(pool, {
+      userId: req.user.id,
+      search,
+    });
+    return res.status(200).json(publications);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate, myPublications}

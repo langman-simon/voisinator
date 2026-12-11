@@ -11,7 +11,7 @@ function formatShortDate(isoString) {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} • ${hh}h${mm}`;
 }
 
-export default function PublicationCard({ publication, onPress }) {
+export default function PublicationCard({ publication, onPress, children  }) {
   const coverUri = imageUrl(publication.cover_image);
 
   return (
@@ -27,6 +27,7 @@ export default function PublicationCard({ publication, onPress }) {
         <Text style={styles.category}>{publication.category_label}</Text>
         <Text style={styles.title} numberOfLines={2}>{publication.title}</Text>
         <Text style={styles.date}>{formatShortDate(publication.event_start_at)}</Text>
+        {children}
       </View>
     </Pressable>
   );

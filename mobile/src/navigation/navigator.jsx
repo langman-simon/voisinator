@@ -11,6 +11,7 @@ import PublicationPreviewPage from "../screens/PublicationPreviewPage";
 import PublicationSuccessPage from "../screens/PublicationSuccessPage";
 import ExplorerPage from "../screens/ExplorerPage";
 import PublicationDetailPage from "../screens/PublicationDetailPage";
+import CreationsPage from "../screens/CreationsPage";
 import LoginPage from "../screens/LoginPage";
 import CreateAccount from "../screens/CreateAccount";
 import Root from "../screens/Root";
@@ -87,7 +88,7 @@ function AuthenticatedTabs() {
 
       <Tab.Screen
         name="Creations"
-        component={Root}
+        component={CreationsPage}
         options={{ title: "Créations" }}
       />
 
