@@ -3,8 +3,8 @@ import * as RoleController from "../controllers/role.js";
 import { createRoleSchema, patchRoleSchema } from "../validators/role.js";
 import { idValidator } from "../validators/id.js";
 import { validate } from "../middlewares/validations/validate.js";
-import { checkJWT } from "../middlewares/auth/checkJWT.js";
-import { checkRole } from "../middlewares/auth/checkRole.js";
+import { checkJWT } from "../middlewares/authentication/checkJWT.js";
+import { checkRole } from "../middlewares/authorization/checkRole.js";
 import { ROLES } from "../constants/roles.js";
 
 const router = Router();
