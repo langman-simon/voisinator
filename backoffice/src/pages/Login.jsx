@@ -1,8 +1,12 @@
+//inspiration :
+// https://reactrouter.com/api/hooks/useNavigate
+
 import { useState } from "react";
 import { authService } from "../services/authService";
 import { useDispatch } from "react-redux";
 import { login } from "../store/slices/authSlice";
 import { getUserById } from "../services/userService";
+import { useNavigate } from "react-router";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -10,6 +14,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -26,6 +31,8 @@ export default function Login() {
       }
 
       dispatch(login({ connectedUser: userData, token }));
+
+      navigate("/users", { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || error.message);
     }
