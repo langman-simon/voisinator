@@ -1,13 +1,13 @@
+// inspiration :
 // https://hygraph.com/blog/routing-in-react
+
 import { Routes, Route } from "react-router";
-import {
-  Login,
-  Users,
-  Publications,
-  Participations,
-  Categories,
-  Roles,
-} from "./pages";
+import Login from "./pages/Login";
+import Users from "./pages/Users";
+import Publications from "./pages/Publications";
+import Participations from "./pages/Participations";
+import Categories from "./pages/Categories";
+import Roles from "./pages/Roles";
 
 const App = () => {
   return (
