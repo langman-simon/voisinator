@@ -7,7 +7,7 @@ import {
   Participations,
   Categories,
   Roles,
-} from "./src/pages";
+} from "./pages";
 
 const App = () => {
   return (
