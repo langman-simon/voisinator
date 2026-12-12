@@ -1,27 +1,55 @@
 import { useState } from "react";
+import { authService } from "../services/authService";
+import { useDispatch } from "react-redux";
+import { login } from "../store/slices/authSlice";
+import { getUserById } from "../services/userService";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const handleLogin = async () => {};
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const dispatch = useDispatch();
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setErrorMessage("");
+
+    try {
+      const { user, token } = await authService(email, password);
+      const userData = await getUserById(user.id, token);
+
+      if (!userData) throw new Error("User not found");
+
+      if (userData.role_label !== "admin") {
+        throw new Error("Unauthorized");
+      }
+
+      dispatch(login({ connectedUser: userData, token }));
+    } catch (error) {
+      setErrorMessage(error.response?.data?.message || error.message);
+    }
+  };
+
   return (
-    <form>
+    <form onSubmit={handleLogin}>
       <input
+        id="email"
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="Email"
-        required
+        placeholder="email"
+        autoCapitalize="none"
       ></input>
       <input
+        id="password"
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="Email"
-        required
+        placeholder="••••••••"
       ></input>
       <button type="submit">se Connecter</button>
-      <button type="submit">créer un compte</button>
+      {errorMessage && <p>{errorMessage}</p>}
     </form>
   );
 }
