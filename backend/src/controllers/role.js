@@ -1,5 +1,6 @@
 import * as RoleModel from "../models/role.js";
 import { pool } from "../db.js";
+import { isSystemRole } from "../service/role.js";
 
 export const getAllRoles = async (req, res) => {
   try {
@@ -44,6 +45,12 @@ export const updateRole = async (req, res) => {
 
     const role = await RoleModel.updateRole(pool, req.val.id, label);
 
+    if (isSystemRole(existingRole)) {
+      return res.status(403).json({
+        error: "System roles cannot be modified",
+      });
+    }
+
     if (!role) {
       return res.status(404).json({ error: "Role not found" });
     }
@@ -60,7 +67,14 @@ export const updateRole = async (req, res) => {
 
 export const deleteRole = async (req, res) => {
   try {
+
     const result = await RoleModel.deleteRole(pool, req.val.id);
+
+    if (isSystemRole(existingRole)) {
+      return res.status(403).json({
+        error: "System roles cannot be deleted",
+      });
+    }
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Role not found" });
     }
