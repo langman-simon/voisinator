@@ -51,7 +51,6 @@ async function handleParticipate() {
     setSaving(false);
   }
 }
-
   function handleLeave() {
     Alert.alert("Annuler la participation", "Voulez-vous vous désinscrire de cet événement ?", [
       { text: "Non", style: "cancel" },

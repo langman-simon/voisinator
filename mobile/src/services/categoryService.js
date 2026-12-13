@@ -1,4 +1,8 @@
-import { api } from "./apiService";
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: process.env.EXPO_PUBLIC_API_URL,
+});
 
 export async function getCategories() {
   const response = await api.get("/category");

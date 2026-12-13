@@ -109,11 +109,13 @@ export const updatePublication = async (
 export const findPublicationById = async (SQLClient, { id, userId }) => {
   const { rows } = await SQLClient.query(
     `SELECT p.*,
+       c.label AS category_label,
        EXISTS (
          SELECT 1 FROM participation
          WHERE publication_id = p.id AND user_id = $2
        ) AS is_participating
      FROM publication p
+     JOIN category c ON c.id = p.category_id
      WHERE p.id = $1`,
     [id, userId ?? null],
   );
@@ -130,7 +132,8 @@ export const findPublicationsByTitle = async (SQLClient, { title }) => {
 
 export const findPublicationsByUserId = async (SQLClient, { userId, search }) => {
   const { rows } = await SQLClient.query(
-    `SELECT p.*, c.label AS category_label
+    `SELECT p.*, 
+    c.label AS category_label
      FROM publication p
      JOIN category c ON c.id = p.category_id
      WHERE p.user_id = $1

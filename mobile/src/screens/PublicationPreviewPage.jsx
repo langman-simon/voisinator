@@ -53,7 +53,6 @@ export default function PublicationPreviewPage({ navigation }) {
       setLoading(false);
     }
   }
-
   return (
     <SafeAreaView style={styles.container}>
       <ScreenHeader title="Aperçu de votre publication" onBack={() => navigation.goBack()} />
