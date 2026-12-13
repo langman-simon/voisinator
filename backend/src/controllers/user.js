@@ -94,12 +94,15 @@ const register = async (req, res) => {
     const { id } = role;
 
     if ((latitude == null) !== (longitude == null)) {
-      return res.status(400).json({ message: "Latitude and longitude must be provided together" });
+      return res
+        .status(400)
+        .json({ message: "Latitude and longitude must be provided together" });
     }
 
     if (latitude == null && longitude == null) {
       const coords = await getGeocodeFromAdress(user_address);
-      if (!coords) return res.status(400).json({ message: "Adresse introuvable" });
+      if (!coords)
+        return res.status(400).json({ message: "Adresse introuvable" });
       ({ latitude, longitude } = coords);
     }
 
@@ -184,12 +187,20 @@ const patchUser = async (req, res) => {
     }
 
     if ((latitude == null) !== (longitude == null)) {
-      return res.status(400).json({ message: "Latitude and longitude must be provided together" });
+      return res
+        .status(400)
+        .json({ message: "Latitude and longitude must be provided together" });
     }
 
-    if (user_address !== undefined && user_address !== user.user_address && latitude == null && longitude == null) {
+    if (
+      user_address !== undefined &&
+      user_address !== user.user_address &&
+      latitude == null &&
+      longitude == null
+    ) {
       const coords = await getGeocodeFromAdress(user_address);
-      if (!coords) return res.status(400).json({ message: "Adresse introuvable" });
+      if (!coords)
+        return res.status(400).json({ message: "Adresse introuvable" });
       ({ latitude, longitude } = coords);
     }
 

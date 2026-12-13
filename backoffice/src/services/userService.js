@@ -1,27 +1,22 @@
-import { api } from "./api.js";
+import apiInstance from "./apiService";
 
-export const getAllUsers = (token, signal) => api("/user", { token, signal });
-
-export const createUser = (token, data) =>
-  api("/user/register", {
-    token,
-    method: "POST",
-    body: JSON.stringify(data),
+const getUserById = async (id, token) => {
+  const response = await apiInstance.get(`/user/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
-export const updateUser = (token, id, data) =>
-  api(`/user/${id}`, {
-    token,
-    method: "PATCH",
-    body: JSON.stringify(data),
-  });
+  return response.data;
+};
 
-export const updateUserRole = (token, id, data) =>
-  api(`/user/${id}/role`, {
-    token,
-    method: "PATCH",
-    body: JSON.stringify(data),
+const getAllUsers = async (token) => {
+  const response = await apiInstance.get("/user", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
+  return response.data;
+};
 
-export const deleteUser = (token, id) =>
-  api(`/user/${id}`, { token, method: "DELETE" });
+export { getUserById, getAllUsers };
