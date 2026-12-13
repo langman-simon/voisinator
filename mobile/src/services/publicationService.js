@@ -1,9 +1,5 @@
-import axios from 'axios';
+import { api, request } from "./apiService";
 import { getToken } from './token';
-
-const api = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL,
-});
 
 async function resolveCoverImage(draft) {
   const photo = draft.photos?.[0];
