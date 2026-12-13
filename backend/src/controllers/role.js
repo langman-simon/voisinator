@@ -6,7 +6,7 @@ export const getAllRoles = async (req, res) => {
     const roles = await RoleModel.readRoles(pool);
     res.status(200).json(roles);
   } catch (error) {
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to fetch roles" });
   }
 };
 
@@ -18,7 +18,7 @@ export const getRole = async (req, res) => {
     }
     res.status(200).json(role);
   } catch (error) {
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to fetch role" });
   }
 };
 
@@ -34,7 +34,7 @@ export const createRole = async (req, res) => {
         error: "Role already exists",
       });
     }
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to create role" });
   }
 };
 
@@ -54,7 +54,7 @@ export const updateRole = async (req, res) => {
       error: "Role already exists",
     });
   }
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to update role" });
   }
 };
 
@@ -64,13 +64,13 @@ export const deleteRole = async (req, res) => {
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Role not found" });
     }
-    res.status(204);
+    res.sendStatus(204);
   } catch (error) {
     if (error.code === "23503") {
       return res.status(409).json({
         error: "Cannot delete role because it is referenced by other records",
       });
     }
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to delete role" });
   }
 };
