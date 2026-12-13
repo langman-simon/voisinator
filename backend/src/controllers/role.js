@@ -1,6 +1,6 @@
 import * as RoleModel from "../models/role.js";
-import { pool } from "../db.js";
-import { isSystemRole } from "../service/role.js";
+import { pool } from "../database/db.js";
+import { isSystemRole } from "../services/role.js";
 
 export const getAllRoles = async (req, res) => {
   try {
