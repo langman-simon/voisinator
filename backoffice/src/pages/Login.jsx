@@ -1,58 +1,62 @@
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
-import { loginAdmin } from "../store/slices/authSlice.js";
-import "../styles/Login.css";
+//inspiration :
+// https://reactrouter.com/api/hooks/useNavigate
+
+import { useState } from "react";
+import { authService } from "../services/authService";
+import { useDispatch } from "react-redux";
+import { login } from "../store/slices/authSlice";
+import { getUserById } from "../services/userService";
+import { useNavigate } from "react-router";
 
 export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
   const dispatch = useDispatch();
-  const { token, user, loading, error } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
 
-  if (token && user?.role_label === "admin") {
-    return <Navigate to="/admin/users" replace />;
-  }
-
-  function handleSubmit(event) {
+  const handleLogin = async (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    dispatch(
-      loginAdmin({ email: data.get("email"), password: data.get("password") }),
-    );
-  }
+    setErrorMessage("");
+
+    try {
+      const { user, token } = await authService(email, password);
+      const userData = await getUserById(user.id, token);
+
+      if (!userData) throw new Error("User not found");
+
+      if (userData.role_label !== "admin") {
+        throw new Error("Unauthorized");
+      }
+
+      dispatch(login({ connectedUser: userData, token }));
+
+      navigate("/users", { replace: true });
+    } catch (error) {
+      setErrorMessage(error.response?.data?.message || error.message);
+    }
+  };
 
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <div className="admin-brand">
-          <h2>Voisinator</h2>
-          <span>ADMIN</span>
-        </div>
-        <h1>Connexion</h1>
-        <p>Accès réservé aux administrateurs.</p>
-        <form onSubmit={handleSubmit} className="login-form">
-          <label>
-            Adresse e-mail
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            Mot de passe
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          {error && (
-            <p className="admin-message error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="admin-primary" disabled={loading}>
-            {loading ? "Connexion…" : "Se connecter"}
-          </button>
-        </form>
-      </section>
-    </main>
+    <form onSubmit={handleLogin}>
+      <input
+        id="email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="email"
+        autoCapitalize="none"
+      ></input>
+      <input
+        id="password"
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="••••••••"
+      ></input>
+      <button type="submit">se Connecter</button>
+      {errorMessage && <p>{errorMessage}</p>}
+    </form>
   );
 }

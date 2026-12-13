@@ -5,6 +5,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { View, StyleSheet } from "react-native";
 
+import CreatePublicationPage1 from "../screens/CreatePublicationPage1";
+import CreatePublicationPage2 from "../screens/CreatePublicationPage2";
+import PublicationPreviewPage from "../screens/PublicationPreviewPage";
+import PublicationSuccessPage from "../screens/PublicationSuccessPage";
+import ExplorerPage from "../screens/ExplorerPage";
+import PublicationDetailPage from "../screens/PublicationDetailPage";
+import CreationsPage from "../screens/CreationsPage";
 import LoginPage from "../screens/LoginPage";
 import CreateAccount from "../screens/CreateAccount";
 import Root from "../screens/Root";
@@ -69,7 +76,7 @@ function AuthenticatedTabs() {
     >
       <Tab.Screen
         name="Explorer"
-        component={Root}
+        component={ExplorerPage}
         options={{ title: "Explorer" }}
       />
 
@@ -81,7 +88,7 @@ function AuthenticatedTabs() {
 
       <Tab.Screen
         name="Creations"
-        component={Root}
+        component={CreationsPage}
         options={{ title: "Créations" }}
       />
 
@@ -105,7 +112,14 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {token && user ? (
-          <Stack.Screen name="Root" component={AuthenticatedTabs} />
+          <>
+            <Stack.Screen name="Root" component={AuthenticatedTabs} />
+            <Stack.Screen name="PublicationDetail" component={PublicationDetailPage} />
+            <Stack.Screen name="CreatePublicationPage1" component={CreatePublicationPage1} />
+            <Stack.Screen name="CreatePublicationPage2" component={CreatePublicationPage2} />
+            <Stack.Screen name="PublicationPreview" component={PublicationPreviewPage} />
+            <Stack.Screen name="PublicationSuccess" component={PublicationSuccessPage} />
+          </>
         ) : (
           <>
             <Stack.Screen name="LoginPage" component={LoginPage} />

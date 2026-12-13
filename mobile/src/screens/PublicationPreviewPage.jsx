@@ -34,7 +34,7 @@ export default function PublicationPreviewPage({ navigation }) {
       resetDraft();
       navigation.reset({
         index: 0,
-        routes: [{ name: "PublicationDetail", params: { publicationId: id } }],
+        routes: [{ name: "Root", params: { screen: "Creations" } }],
       });
     } else {
       const publication = await addPublication(draft);
@@ -53,7 +53,6 @@ export default function PublicationPreviewPage({ navigation }) {
       setLoading(false);
     }
   }
-
   return (
     <SafeAreaView style={styles.container}>
       <ScreenHeader title="Aperçu de votre publication" onBack={() => navigation.goBack()} />

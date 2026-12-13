@@ -1,62 +1,24 @@
-import React from "react";
-import "../styles/DataTable.css";
-
-export default function DataTable({
-  columns,
-  rows,
-  selectedId,
-  onRowSelect,
-  disabled = false,
-}) {
-  function valueOf(column, row) {
-    return column.render ? column.render(row) : (row[column.key] ?? "—");
-  }
-
+// inspirations :
+// https://chatgpt.com/
+// https://react.dev/learn/rendering-lists
+export default function DataTable({ columns, rows, onRowClick }) {
   return (
-    <table className="admin-data-table">
+    <table>
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column.key} scope="col">
-              {column.label}
-            </th>
+            <th key={column.key}>{column.label}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr
-            key={row.id}
-            className={row.id === selectedId ? "selected" : ""}
-            onClick={() => !disabled && onRowSelect(row)}
-          >
-            {columns.map((column, index) =>
-              index === 0 ? (
-                <th key={column.key} scope="row">
-                  <button
-                    type="button"
-                    className="admin-row-button"
-                    disabled={disabled}
-                    aria-pressed={row.id === selectedId}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onRowSelect(row);
-                    }}
-                  >
-                    {valueOf(column, row)}
-                  </button>
-                </th>
-              ) : (
-                <td key={column.key}>{valueOf(column, row)}</td>
-              ),
-            )}
+          <tr key={row.id} onClick={() => onRowClick(row)}>
+            {columns.map((column) => (
+              <td key={column.key}>{row[column.key]}</td>
+            ))}
           </tr>
         ))}
-        {rows.length === 0 && (
-          <tr>
-            <td colSpan={columns.length}>Aucun résultat.</td>
-          </tr>
-        )}
       </tbody>
     </table>
   );
