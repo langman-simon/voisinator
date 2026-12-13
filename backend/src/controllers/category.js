@@ -38,6 +38,10 @@ export const createCategory = async (req, res) => {
     );
     res.status(201).json(category);
   } catch (error) {
+    if (error.code === "23505") {
+      // Unique violation
+      return res.status(409).json({ error: "Category with this label already exists" });
+    }
     res.status(500).json({ error: "Failed to create category" });
   }
 };
@@ -45,6 +49,9 @@ export const createCategory = async (req, res) => {
 export const updateCategory = async (req, res) => {
   try {
     const { label, description, icon, icon_color, icon_background } = req.val;
+    if ( [label, description, icon, icon_color, icon_background].every(value => value == null) ) {
+      return res.status(400).json({ error: "No fields to update" });
+    }
 
     const category = await CategoryModel.updateCategory(
       pool,
@@ -55,8 +62,17 @@ export const updateCategory = async (req, res) => {
       icon_color,
       icon_background,
     );
+    if (!category) {
+      return res.status(404).json({
+      error: "Category not found",
+      });
+    }
     res.status(200).json(category);
   } catch (error) {
+    if (error.code === "23505") {
+      // Unique violation
+      return res.status(409).json({ error: "Category with this label already exists" });
+    }
     res.status(500).json({ error: "Failed to update category" });
   }
 };

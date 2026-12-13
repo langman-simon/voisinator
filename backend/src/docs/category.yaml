@@ -1,0 +1,288 @@
+tags:
+  - name: Category
+    description: Category management
+
+paths:
+  /category:
+    get:
+      tags:
+        - Category
+      summary: Get all categories
+      description: Returns the list of available categories.
+      responses:
+        "200":
+          description: Categories successfully retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+    post:
+      tags:
+        - Category
+      summary: Create a category
+      description: Creates a new category. Administrator access required.
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - label
+                - description
+                - icon
+                - icon_color
+                - icon_background
+              properties:
+                label:
+                  type: string
+                  maxLength: 50
+                  example: Sport
+                description:
+                  type: string
+                  maxLength: 255
+                  example: Activités sportives
+                icon:
+                  type: string
+                  maxLength: 100
+                  example: football-outline
+                icon_color:
+                  type: string
+                  example: "#43836A"
+                icon_background:
+                  type: string
+                  example: "#E8F3ED"
+
+      responses:
+        "201":
+          description: Category successfully created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+        "400":
+          description: Invalid request body
+
+        "401":
+          description: Missing, invalid or expired JWT
+
+        "403":
+          description: Administrator access required
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Failed to create category                
+  /category/{id}:
+      get:
+        tags:
+          - Category
+        summary: Get a category by ID
+        description: Returns the details of a specific category by its ID.
+        parameters:
+          - name: id
+            in: path
+            required: true
+            description: The ID of the category to retrieve.
+            schema:
+              type: integer
+              example: 1
+        responses:
+          "200":
+            description: Category successfully retrieved
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/Category"
+          "400":
+            description: Invalid ID supplied
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    error:
+                      type: string
+                      example: Invalid ID supplied
+          "404":
+            description: Category not found
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    error:
+                      type: string
+                      example: Category not found
+          "500":
+            description: Failed to fetch category
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    error:
+                      type: string
+                      example: Failed to fetch category
+      patch:
+        tags:
+          - Category
+        summary: Update a category
+        description: Partially updates a category. Administrator access required.
+
+        security:
+          - bearerAuth: []
+
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: integer
+            example: 1
+
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  label:
+                    type: string
+                    maxLength: 50
+                    example: Sport
+                  description:
+                    type: string
+                    maxLength: 255
+                  icon:
+                    type: string
+                    maxLength: 100
+                  icon_color:
+                    type: string
+                    example: "#43836A"
+                  icon_background:
+                    type: string
+                    example: "#E8F3ED"
+
+        responses:
+          "200":
+            description: Category successfully updated
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/Category"
+
+          "400":
+            description: Invalid request data
+
+          "401":
+            description: Missing, invalid or expired JWT
+
+          "403":
+            description: Administrator access required
+
+          "404":
+            description: Category not found
+
+          "409":
+            description: Category already exists
+
+          "500":
+            description: Failed to update category
+
+      delete:
+        tags:
+          - Category
+        summary: Delete a category
+        description: Deletes a category. Administrator access required.
+
+        security:
+          - bearerAuth: []
+
+        parameters:
+          - name: id
+            in: path
+            required: true
+            description: Category identifier
+            schema:
+              type: integer
+
+        responses:
+          "204":
+            description: Category successfully deleted
+
+          "400":
+            description: Invalid category ID
+
+          "401":
+            description: Missing, invalid or expired JWT
+
+          "403":
+            description: Administrator access required
+
+          "404":
+            description: Category not found
+
+          "409":
+            description: Category is being used in a publication
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    error:
+                      type: string
+                      example: Category is being used in a publication and cannot be deleted
+
+          "500":
+            description: Failed to delete category                     
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        label:
+          type: string
+          example: Événement
+        description:
+          type: string
+          example: Fête des voisins
+        icon:
+          type: string
+          example: people-outline
+        icon_color:
+          type: string
+          example: "#D16255"
+        icon_background:
+          type: string
+          example: "#FBECE9"
+
+
+    
