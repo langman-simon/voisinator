@@ -1,6 +1,22 @@
 import * as CategoryModel from "../models/category.js";
 import { pool } from "../database/db.js";
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     InternalServerError:
+ *       description: Internal server error
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Failed to fetch categories
+ */
 export const getAllCategories = async (req, res) => {
   try {
     const categories = await CategoryModel.readCategories(pool);
@@ -11,6 +27,22 @@ export const getAllCategories = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     CategoryNotFound:
+ *       description: Category not found
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Category not found
+ */
 export const getCategory = async (req, res) => {
   try {
     const category = await CategoryModel.readCategory(pool, req.val.id);
@@ -24,6 +56,22 @@ export const getCategory = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     CategoryAlreadyExists:
+ *       description: Category already exists
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Category with this label already exists
+ */
 export const createCategory = async (req, res) => {
   try {
     const { label, description, icon, icon_color, icon_background } = req.val;
@@ -46,6 +94,24 @@ export const createCategory = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     CategoryUpdateBadRequest:
+ *       description: Validation failed or no fields to update
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *               - $ref: '#/components/responses/ValidationError/content/application~1json/schema'
+ *               - type: object
+ *                 required: [error]
+ *                 properties:
+ *                   error:
+ *                     type: string
+ *                     example: No fields to update
+ */
 export const updateCategory = async (req, res) => {
   try {
     const { label, description, icon, icon_color, icon_background } = req.val;
@@ -77,6 +143,22 @@ export const updateCategory = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     CategoryDeleteConflict:
+ *       description: Category is being used in a publication
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Category is being used in a publication and cannot be deleted
+ */
 export const deleteCategory = async (req, res) => {
   try {
     const result = await CategoryModel.deleteCategory(pool, req.val.id);

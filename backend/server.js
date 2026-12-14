@@ -3,7 +3,7 @@ import { default as Router } from "./src/routes/index.js";
 import { UPLOAD_DIR } from "./src/middlewares/upload.js";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
-import { swaggerSpec } from "./src/docs/swagger.js";
+import { swaggerSpec } from "./swagger/swagger_jsdoc.js";
 
 const app = express();
 const port = 3001;

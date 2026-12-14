@@ -11,6 +11,22 @@ export const getAllRoles = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     RoleNotFound:
+ *       description: Role not found
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Role not found
+ */
 export const getRole = async (req, res) => {
   try {
     const role = await RoleModel.readRole(pool, req.val.id);
@@ -23,6 +39,22 @@ export const getRole = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     RoleAlreadyExists:
+ *       description: Role already exists
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Role already exists
+ */
 export const createRole = async (req, res) => {
   try {
     const { label } = req.val;
@@ -39,17 +71,45 @@ export const createRole = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     RoleForbiddenError:
+ *       description: Insufficient permissions or protected system role
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *               - type: object
+ *                 required: [message]
+ *                 properties:
+ *                   message:
+ *                     type: string
+ *                     example: Action or page not allowed
+ *               - type: object
+ *                 required: [error]
+ *                 properties:
+ *                   error:
+ *                     type: string
+ *                     example: System roles cannot be modified or deleted
+ */
 export const updateRole = async (req, res) => {
   try {
-    const { label } = req.val;
 
-    const role = await RoleModel.updateRole(pool, req.val.id, label);
+    const existingRole = await RoleModel.readRole(pool, req.val.id);
+
+    if (!existingRole){
+      return res.status(404).json({ error: "Role not found" });
+    }
 
     if (isSystemRole(existingRole)) {
       return res.status(403).json({
         error: "System roles cannot be modified",
       });
     }
+
+    const role = await RoleModel.updateRole(pool, req.val.id, req.val.label);
 
     if (!role) {
       return res.status(404).json({ error: "Role not found" });
@@ -65,16 +125,37 @@ export const updateRole = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     RoleDeleteConflict:
+ *       description: Role is referenced by other records
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [error]
+ *             properties:
+ *               error:
+ *                 type: string
+ *                 example: Cannot delete role because it is referenced by other records
+ */
 export const deleteRole = async (req, res) => {
   try {
 
-    const result = await RoleModel.deleteRole(pool, req.val.id);
+     const existingRole = await RoleModel.readRole(pool, req.val.id);
 
-    if (isSystemRole(existingRole)) {
+     if (!existingRole) {
+      return res.status(404).json({ error: "Role not found" });
+     }
+
+     if (isSystemRole(existingRole)){
       return res.status(403).json({
         error: "System roles cannot be deleted",
-      });
-    }
+      })
+     }
+
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Role not found" });
     }
