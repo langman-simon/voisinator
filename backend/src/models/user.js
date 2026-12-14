@@ -229,3 +229,16 @@ export const checkIfUserExistById = async (SQLClient, { id }) => {
 
   return rows[0].exists;
 };
+
+// généré par IA, compte le nombre de compte du role_id passé en paramètre, pour empêcher la suppression du dernier admin.
+// on aurait pu faire countAdmin mais au cas ou on fait une fonction réutilisable.
+export const countUsersByRole = async (SQLClient, { role_id }) => {
+  const { rows } = await SQLClient.query(
+    `SELECT COUNT(*) AS count
+     FROM "user"
+     WHERE role_id = $1`,
+    [role_id],
+  );
+
+  return Number(rows[0].count);
+};
