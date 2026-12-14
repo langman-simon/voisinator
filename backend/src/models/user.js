@@ -170,6 +170,21 @@ export const deleteUser = async (SQLClient, { id }) => {
   try {
     await client.query("BEGIN");
 
+    const { rows: affectedPublications } = await client.query(
+      `SELECT p.id
+        FROM publication AS p
+        WHERE p.user_id <> $1
+        AND EXISTS (
+                    SELECT 1
+                    FROM participation AS part
+                    WHERE part.publication_id = p.id
+                    AND part.user_id = $1
+                  )
+      ORDER BY p.id
+      FOR UPDATE OF p`,
+      [id],
+    );
+
     await client.query(
       `DELETE FROM participation
        WHERE user_id = $1
@@ -180,6 +195,19 @@ export const deleteUser = async (SQLClient, { id }) => {
        )`,
       [id],
     );
+
+    for (const publication of affectedPublications) {
+      await client.query(
+        `UPDATE publication
+            SET nb_participations = (
+            SELECT COUNT(*)
+            FROM participation
+            WHERE publication_id = $1
+        )
+        WHERE id = $1`,
+        [publication.id],
+      );
+    }
 
     await client.query(
       `DELETE FROM publication
