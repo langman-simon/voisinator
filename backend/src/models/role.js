@@ -1,4 +1,3 @@
-// suppresion d'une partie des CRUD avec l'IA.
 export const readRoles = async (SQLClient) => {
   const { rows } = await SQLClient.query("SELECT * FROM role ORDER BY id");
   return rows;
@@ -11,23 +10,30 @@ export const readRole = async (SQLClient, id) => {
   return rows[0];
 };
 
-export const readRoleByLabel = async (SQLClient, label) => {
+export const createRole = async (SQLClient, label) => {
   const { rows } = await SQLClient.query(
-    "SELECT id FROM role WHERE label = $1",
+    "INSERT INTO role (label) VALUES ($1) RETURNING *",
     [label],
   );
   return rows[0];
 };
 
-// généré par IA, permet de lock le dernier admin et empêcher 2 admin de se rétrograder mutuellement.
-export const lockRoleByLabel = async (SQLClient, label) => {
+export const updateRole = async (SQLClient, id, label) => {
   const { rows } = await SQLClient.query(
-    `SELECT id
-     FROM role
-     WHERE label = $1
-     FOR NO KEY UPDATE`,
+    "UPDATE role SET label = $1 WHERE id = $2 RETURNING *",
+    [label, id],
+  );
+  return rows[0];
+};
+
+export const deleteRole = async (SQLClient, id) => {
+  return await SQLClient.query("DELETE FROM role WHERE id = $1", [id]);
+};
+
+export const readRoleByLabel = async (SQLClient, label) => {
+  const { rows } = await SQLClient.query(
+    "SELECT id FROM role WHERE label = $1",
     [label],
   );
-
   return rows[0];
 };
