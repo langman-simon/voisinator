@@ -10,6 +10,7 @@ import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import filterData from "../utils/filterData";
 import Pagination from "../components/Pagination";
+import ActionButtons from "../components/ActionButtons";
 
 const searchKeys = [
   "id",
@@ -49,6 +50,8 @@ export default function Users() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
+  const [mode, setMode] = useState("detail");
+
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -79,20 +82,59 @@ export default function Users() {
     setCurrentPage(1);
   };
 
+  const handleAdd = () => {
+    setMode("add");
+  };
+
+  const handleEdit = () => {
+    setMode("edit");
+  };
+
+  const handleCancel = () => {
+    setMode("detail");
+  };
+
+  const handleRowClick = (user) => {
+    setSelectedUser(user);
+    setMode("detail");
+  };
+
   return (
     <div>
       <h1>Utilisateurs</h1>
       <SearchBar search={search} onSearchChange={handleSearchChange} />
+      <ActionButtons
+        onAdd={handleAdd}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        disabled={!selectedUser}
+      />
       <DataTable
         columns={columns}
         rows={paginatedUsers}
-        onRowClick={setSelectedUser}
+        onRowClick={handleRowClick}
       />
-      <DetailPanel
-        title="Détails de l'utilisateur"
-        item={selectedUser}
-        fields={fields}
-      />
+      {mode === "detail" && (
+        <DetailPanel
+          title="Détails de l'utilisateur"
+          item={selectedUser}
+          fields={fields}
+        />
+      )}
+
+      {mode === "add" && (
+        <section>
+          <h2>Ajouter un utilisateur</h2>
+          <button onClick={handleCancel}>Annuler</button>
+        </section>
+      )}
+
+      {mode === "edit" && (
+        <section>
+          <h2>Modifier un utilisateur</h2>
+          <button onClick={handleCancel}>Annuler</button>
+        </section>
+      )}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
