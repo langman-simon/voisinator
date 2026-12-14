@@ -3,12 +3,20 @@ import { default as Router } from "./src/routes/index.js";
 import { UPLOAD_DIR } from "./src/middlewares/upload.js";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
-import { swaggerSpec } from "./swagger/swagger_jsdoc.js";
+import { readFileSync } from "node:fs";
+
+const swaggerSpec = JSON.parse(
+  readFileSync(new URL("./swagger/spec.json", import.meta.url), "utf8")
+);
 
 const app = express();
 const port = 3001;
 
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({
+  origin: ["http://localhost:5173",
+    "https://editor.swagger.io"
+  ]
+}));
 app.use(express.json());
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use(
