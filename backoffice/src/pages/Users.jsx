@@ -8,47 +8,17 @@ import { setUsers } from "../store/slices/userSlice";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import filterData from "../utils/filterData";
 import Pagination from "../components/Pagination";
 import ActionButtons from "../components/ActionButtons";
-
-const searchKeys = [
-  "id",
-  "pseudo",
-  "first_name",
-  "name",
-  "email",
-  "role_label",
-];
-const columns = [
-  { key: "id", label: "ID" },
-  { key: "pseudo", label: "Pseudo" },
-  { key: "first_name", label: "Prénom" },
-  { key: "name", label: "Nom" },
-  { key: "email", label: "Email" },
-  { key: "role_label", label: "Rôle" },
-];
-
-const fields = [
-  { key: "id", label: "Identifiant" },
-  { key: "pseudo", label: "Pseudo" },
-  { key: "first_name", label: "Prénom" },
-  { key: "name", label: "Nom" },
-  { key: "email", label: "Email" },
-  { key: "role_label", label: "Rôle" },
-  { key: "user_address", label: "Adresse" },
-  { key: "search_radius_km", label: "Rayon de recherche" },
-];
+import { searchKeys, columns, fields } from "../config/userConfig";
+import usePagination from "../hooks/usePagination";
+import useSearch from "../hooks/useSearch";
 
 export default function Users() {
   const token = useSelector((state) => state.auth.token);
   const users = useSelector((state) => state.user.users);
 
-  const [search, setSearch] = useState("");
-
   const [selectedUser, setSelectedUser] = useState(null);
-
-  const [currentPage, setCurrentPage] = useState(1);
 
   const [mode, setMode] = useState("detail");
 
@@ -67,15 +37,18 @@ export default function Users() {
     fetchUsers();
   }, [token, dispatch]);
 
-  const filteredUsers = filterData(users, search, searchKeys);
+  const {
+    search,
+    setSearch,
+    filteredRows: filteredUsers,
+  } = useSearch(users, searchKeys);
 
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
-
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-
-  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+  const {
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    paginatedRows: paginatedUsers,
+  } = usePagination(filteredUsers, 5);
 
   const handleSearchChange = (value) => {
     setSearch(value);
@@ -97,6 +70,10 @@ export default function Users() {
   const handleRowClick = (user) => {
     setSelectedUser(user);
     setMode("detail");
+  };
+
+  const handleDelete = () => {
+    console.log("Supprimer :", selectedUser);
   };
 
   return (
