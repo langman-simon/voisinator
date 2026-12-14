@@ -19,7 +19,7 @@ const createCategory = async (category, token) => {
     },
   });
 
-    return response.data;
+  return response.data;
 };
 
 const updateCategory = async (id, category, token) => {
