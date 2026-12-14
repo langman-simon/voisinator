@@ -1,8 +1,14 @@
-import { api, request } from "./apiService";
-import { getToken } from "./token";
+import { api } from "./apiService";
 
-export const login = (data) => api.post("/user/login", data);
-export const register = (data) => request("/user/register", { method: "POST", body: data, timeoutMs: 30000 });
-export const getMe = (token = getToken()) => api.get("/user/me", token);
-export const updateUser = (id, data) => request(`/user/${id}`, { method: "PATCH", body: data, token: getToken(), timeoutMs: 30000 });
-export const deleteUser = (id) => api.delete(`/user/${id}`, getToken());
+export const login = async (data) => (await api.post("/user/login", data)).data;
+
+export const register = async (data) =>
+  (await api.post("/user/register", data, { timeout: 30000 })).data;
+
+export const getMe = async (token) =>
+  (await api.get("/user/me", token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)).data;
+
+export const updateUser = async (id, data) =>
+  (await api.patch(`/user/${id}`, data, { timeout: 30000 })).data;
+
+export const deleteUser = async (id) => (await api.delete(`/user/${id}`)).data;

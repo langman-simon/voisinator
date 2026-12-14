@@ -99,7 +99,7 @@ async function handleParticipate() {
           try {
             await deletePublication(publicationId);
             ToastAndroid.show("Publication supprimée", ToastAndroid.SHORT);
-            navigation.reset({ index: 0, routes: [{ name: "CreatePublicationPage1" }] });
+            navigation.reset({ index: 0, routes: [{ name: "Root", params: { screen: "Creations" } }],});
           } catch (e) {
             Alert.alert("Erreur", e.response?.data?.message || e.message);
           }
