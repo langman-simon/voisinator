@@ -1,8 +1,66 @@
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         label:
+ *           type: string
+ *           maxLength: 50
+ *           example: Événement
+ *         description:
+ *           type: string
+ *           maxLength: 255
+ *           example: Fête des voisins
+ *         icon:
+ *           type: string
+ *           maxLength: 100
+ *           example: people-outline
+ *         icon_color:
+ *           type: string
+ *           example: '#D16255'
+ *         icon_background:
+ *           type: string
+ *           example: '#FBECE9'
+ */
 export const readCategories = async (SQLClient) => {
   const { rows } = await SQLClient.query("SELECT * FROM category ORDER BY id");
   return rows;
 };
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         label:
+ *           type: string
+ *           maxLength: 50
+ *           example: Événement
+ *         description:
+ *           type: string
+ *           maxLength: 255
+ *           example: Fête des voisins
+ *         icon:
+ *           type: string
+ *           maxLength: 100
+ *           example: people-outline
+ *         icon_color:
+ *           type: string
+ *           example: '#D16255'
+ *         icon_background:
+ *           type: string
+ *           example: '#FBECE9'
+ */
 export const readCategory = async (SQLClient, id) => {
   const { rows } = await SQLClient.query(
     "SELECT * FROM category WHERE id = $1",
@@ -11,6 +69,35 @@ export const readCategory = async (SQLClient, id) => {
   return rows[0];
 };
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         label:
+ *           type: string
+ *           maxLength: 50
+ *           example: Événement
+ *         description:
+ *           type: string
+ *           maxLength: 255
+ *           example: Fête des voisins
+ *         icon:
+ *           type: string
+ *           maxLength: 100
+ *           example: people-outline
+ *         icon_color:
+ *           type: string
+ *           example: '#D16255'
+ *         icon_background:
+ *           type: string
+ *           example: '#FBECE9'
+ */
 export const createCategory = async (
   SQLClient,
   label,
@@ -26,6 +113,35 @@ export const createCategory = async (
   return rows[0];
 };
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         label:
+ *           type: string
+ *           maxLength: 50
+ *           example: Événement
+ *         description:
+ *           type: string
+ *           maxLength: 255
+ *           example: Fête des voisins
+ *         icon:
+ *           type: string
+ *           maxLength: 100
+ *           example: people-outline
+ *         icon_color:
+ *           type: string
+ *           example: '#D16255'
+ *         icon_background:
+ *           type: string
+ *           example: '#FBECE9'
+ */
 export const updateCategory = async (
   SQLClient,
   id,
@@ -80,6 +196,35 @@ export const updateCategory = async (
   return rows[0];
 };
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         label:
+ *           type: string
+ *           maxLength: 50
+ *           example: Événement
+ *         description:
+ *           type: string
+ *           maxLength: 255
+ *           example: Fête des voisins
+ *         icon:
+ *           type: string
+ *           maxLength: 100
+ *           example: people-outline
+ *         icon_color:
+ *           type: string
+ *           example: '#D16255'
+ *         icon_background:
+ *           type: string
+ *           example: '#FBECE9'
+ */
 export const deleteCategory = async (SQLClient, id) => {
   return await SQLClient.query("DELETE FROM category WHERE id = $1", [id]);
 };

@@ -1,0 +1,908 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Voisinator API",
+    "version": "1.0.0",
+    "description": "Documentation de l'API Voisinator"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Development server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "RoleNotFound": {
+        "description": "Role not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Role not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RoleAlreadyExists": {
+        "description": "Role already exists",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Role already exists"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RoleForbiddenError": {
+        "description": "Insufficient permissions or protected system role",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Action or page not allowed"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "System roles cannot be modified or deleted"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "RoleDeleteConflict": {
+        "description": "Role is referenced by other records",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Cannot delete role because it is referenced by other records"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Failed to fetch categories"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CategoryNotFound": {
+        "description": "Category not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Category not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CategoryAlreadyExists": {
+        "description": "Category already exists",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Category with this label already exists"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CategoryUpdateBadRequest": {
+        "description": "Validation failed or no fields to update",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/responses/ValidationError/content/application~1json/schema"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "No fields to update"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "CategoryDeleteConflict": {
+        "description": "Category is being used in a publication",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Category is being used in a publication and cannot be deleted"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Validation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "errors"
+              ],
+              "properties": {
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "example": "The label field must be defined"
+                      },
+                      "rule": {
+                        "type": "string",
+                        "example": "required"
+                      },
+                      "field": {
+                        "type": "string",
+                        "example": "label"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ForbiddenError": {
+        "description": "Insufficient permissions",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Action or page not allowed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProtectedInternalServerError": {
+        "description": "Internal server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Internal server error"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to fetch roles"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "UnauthorizedError": {
+        "description": "Authentication failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "examples": {
+              "missingHeader": {
+                "value": {
+                  "message": "Missing authorization header"
+                }
+              },
+              "invalidFormat": {
+                "value": {
+                  "message": "Invalid authorization format"
+                }
+              },
+              "invalidToken": {
+                "value": {
+                  "message": "Invalid or expired token"
+                }
+              },
+              "userNotFound": {
+                "value": {
+                  "message": "User not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "admin"
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "Événement"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Fête des voisins"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "people-outline"
+          },
+          "icon_color": {
+            "type": "string",
+            "example": "#D16255"
+          },
+          "icon_background": {
+            "type": "string",
+            "example": "#FBECE9"
+          }
+        }
+      },
+      "RoleInput": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "moderator"
+          }
+        }
+      },
+      "CategoryUpdateInput": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "Sport"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Activités sportives"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "football-outline"
+          },
+          "icon_color": {
+            "type": "string",
+            "example": "#43836A"
+          },
+          "icon_background": {
+            "type": "string",
+            "example": "#E8F3ED"
+          }
+        }
+      },
+      "CategoryCreateInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CategoryUpdateInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "label",
+              "description",
+              "icon",
+              "icon_color",
+              "icon_background"
+            ]
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "IdParameter": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      }
+    }
+  },
+  "paths": {
+    "/role": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "Get all roles",
+        "description": "Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roles successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Role"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "Create a new role",
+        "description": "Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Role successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "409": {
+            "$ref": "#/components/responses/RoleAlreadyExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      }
+    },
+    "/role/{id}": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "Get a role by ID",
+        "description": "Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoleNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "Update a role",
+        "description": "Administrator access required. System roles cannot be modified.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role successfully updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/RoleForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoleNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/RoleAlreadyExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "Delete a role",
+        "description": "Administrator access required. System roles cannot be deleted.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Role successfully deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/RoleForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoleNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/RoleDeleteConflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      }
+    },
+    "/category": {
+      "get": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Get all categories",
+        "responses": {
+          "200": {
+            "description": "Categories successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Create a category",
+        "description": "Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryCreateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CategoryAlreadyExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      }
+    },
+    "/category/{id}": {
+      "get": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Get a category by ID",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CategoryNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Update a category",
+        "description": "Partially updates a category. Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryUpdateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category successfully updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CategoryUpdateBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CategoryNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/CategoryAlreadyExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Delete a category",
+        "description": "Administrator access required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdParameter"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Category successfully deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CategoryNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/CategoryDeleteConflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ProtectedInternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Role",
+      "description": "Role management"
+    },
+    {
+      "name": "Category",
+      "description": "Category management"
+    }
+  ]
+}

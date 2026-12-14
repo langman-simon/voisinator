@@ -1,6 +1,39 @@
 import * as userModel from "../../models/user.js";
 import { pool } from "../../database/db.js";
 
+/**
+ * @swagger
+ * components:
+ *   responses:
+ *     ForbiddenError:
+ *       description: Insufficient permissions
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               message:
+ *                 type: string
+ *                 example: Action or page not allowed
+ *     ProtectedInternalServerError:
+ *       description: Internal server error
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *               - type: object
+ *                 required: [message]
+ *                 properties:
+ *                   message:
+ *                     type: string
+ *                     example: Internal server error
+ *               - type: object
+ *                 required: [error]
+ *                 properties:
+ *                   error:
+ *                     type: string
+ *                     example: Failed to fetch roles
+ */
 export const checkRole = (...roleList) => {
   return async (req, res, next) => {
     try {
