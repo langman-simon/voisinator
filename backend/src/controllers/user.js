@@ -178,6 +178,23 @@ const patchUser = async (req, res) => {
 
     let { password } = req.val;
 
+    const fields = [
+      pseudo,
+      first_name,
+      name,
+      password,
+      latitude,
+      longitude,
+      user_address,
+      search_radius_km,
+    ];
+
+    if (fields.every((value) => value === undefined || value === null)) {
+      return res.status(400).json({
+        message: "No fields to update",
+      });
+    }
+
     const user = await userModel.readUserById(pool, { id });
 
     if (!user) {
@@ -186,10 +203,17 @@ const patchUser = async (req, res) => {
       });
     }
 
+    // généré par IA
     if ((latitude == null) !== (longitude == null)) {
       return res
         .status(400)
         .json({ message: "Latitude and longitude must be provided together" });
+    }
+    // généré par IA
+    if (latitude != null && longitude != null && user_address == null) {
+      return res.status(400).json({
+        message: "An address must be provided with coordinates",
+      });
     }
 
     if (
