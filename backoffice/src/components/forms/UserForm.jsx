@@ -35,7 +35,7 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="resource-form" onSubmit={handleSubmit}>
       <h2>
         {isEditing ? "Modifier un utilisateur" : "Ajouter un utilisateur"}
       </h2>
@@ -119,11 +119,15 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
         required
       />
 
-      <button type="submit">Enregistrer</button>
+      <div className="form-actions">
+        <button type="submit" className="btn-primary">
+          Enregistrer
+        </button>
 
-      <button type="button" onClick={onCancel}>
-        Annuler
-      </button>
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          Annuler
+        </button>
+      </div>
     </form>
   );
 }

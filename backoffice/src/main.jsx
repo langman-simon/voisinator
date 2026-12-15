@@ -10,6 +10,7 @@ import App from "./App";
 import "./styles/global.css";
 import "./styles/layout.css";
 import "./styles/components.css";
+import "./styles/forms.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

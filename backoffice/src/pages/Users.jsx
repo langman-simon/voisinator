@@ -156,7 +156,7 @@ export default function Users() {
         />
       )}
 
-      {errorMessage && <p>{errorMessage}</p>}
+      {errorMessage && <p className="error-message">{errorMessage}</p>}
 
       <Pagination
         currentPage={currentPage}
