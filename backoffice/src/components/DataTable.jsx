@@ -3,7 +3,7 @@
 // https://react.dev/learn/rendering-lists
 export default function DataTable({ columns, rows, onRowClick }) {
   return (
-    <table>
+    <table className="data-table">
       <thead>
         <tr>
           {columns.map((column) => (

@@ -1,15 +1,25 @@
 export default function ActionButtons({ onAdd, onEdit, onDelete, disabled }) {
   return (
-    <div>
-      <button type="button" onClick={onAdd}>
+    <div className="action-buttons">
+      <button className="btn-primary" type="button" onClick={onAdd}>
         Ajouter
       </button>
 
-      <button type="button" onClick={onEdit} disabled={disabled}>
+      <button
+        className="btn-secondary"
+        type="button"
+        onClick={onEdit}
+        disabled={disabled}
+      >
         Modifier
       </button>
 
-      <button type="button" onClick={onDelete} disabled={disabled}>
+      <button
+        className="btn-danger"
+        type="button"
+        onClick={onDelete}
+        disabled={disabled}
+      >
         Supprimer
       </button>
     </div>

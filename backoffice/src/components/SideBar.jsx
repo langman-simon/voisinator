@@ -10,7 +10,7 @@ export default function SideBar() {
   };
 
   return (
-    <aside>
+    <aside className="sidebar">
       <h1>Voisinator</h1>
       <span>ADMIN</span>
 

@@ -3,9 +3,10 @@ import { Outlet } from "react-router";
 
 export default function AdminLayout() {
   return (
-    <div>
+    <div className="admin-layout">
       <SideBar />
-      <main>
+
+      <main className="admin-content">
         <Outlet />
       </main>
     </div>

@@ -5,6 +5,7 @@
 export default function SearchBar({ search, onSearchChange }) {
   return (
     <input
+      className="search-bar"
       type="search"
       value={search}
       onChange={(e) => onSearchChange(e.target.value)}
