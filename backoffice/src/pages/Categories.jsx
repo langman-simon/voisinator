@@ -3,15 +3,16 @@ import { useEffect, useState } from "react";
 import {
     getAllCategories,
     createCategory,
+    updateCategory,
+    deleteCategory,
 } from "../services/categoryService";
 import { setCategories } from "../store/slices/categorySlice";
 import DataTable from "../components/DataTable";
-import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
-import ActionButtons from "../components/ActionButtons";
 import CategoryForm from "../components/forms/CategoryForm";
-import { searchKeys, columns, fields } from "../config/categoryConfig";
+import { searchKeys, columns } from "../config/categoryConfig";
+import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 
@@ -20,7 +21,8 @@ export default function Categories() {
     const categories = useSelector((state) => state.category.categories);
 
     const [selectedCategory, setSelectedCategory] = useState(null);
-    const [mode, setMode] = useState("detail");
+    const [errorMessage, setErrorMessage] = useState("");
+    const [mode, setMode] = useState(null);
 
     const dispatch = useDispatch();
 
@@ -30,7 +32,7 @@ export default function Categories() {
                 const response = await getAllCategories();
                 dispatch(setCategories(response));
             } catch (error) {
-                console.error(error);
+                setErrorMessage(getErrorMessage(error));
             }
         };
 
@@ -56,36 +58,66 @@ export default function Categories() {
     };
 
     const handleAdd = () => {
+        setSelectedCategory(null);
+        setErrorMessage("");
         setMode("add");
-    };
-
-    const handleEdit = () => {
-        setMode("edit");
-    };
-
-    const handleCancel = () => {
-        setMode("detail");
     };
 
     const handleRowClick = (category) => {
         setSelectedCategory(category);
-        setMode("detail");
+        setErrorMessage("");
+        setMode("edit");
     };
 
-    const handleDelete = () => {
-        console.log("Supprimer :", selectedCategory);
+    const handleCancel = () => {
+        setSelectedCategory(null);
+        setErrorMessage("");
+        setMode(null);
     };
 
-    const handleCreate = async (category) => {
+    // Généré par IA
+    const handleDelete = async (category) => {
+        if (!window.confirm(`Supprimer ${category.label} ?`)) return;
+
+        setErrorMessage("");
+
         try {
-            await createCategory(category, token);
+            await deleteCategory(category.id, token);
 
-            const data = await getAllCategories();
-            dispatch(setCategories(data));
+            const updatedCategories = await getAllCategories();
+            dispatch(setCategories(updatedCategories));
 
-            setMode("detail");
+            setSelectedCategory(null);
+            setCurrentPage(1);
+            setMode(null);
         } catch (error) {
-            console.error(error);
+            setErrorMessage(getErrorMessage(error));
+        }
+    };
+
+    // Généré par IA
+    const handleSubmit = async (categoryData) => {
+        setErrorMessage("");
+
+        try {
+            if (mode === "add") {
+                await createCategory(categoryData, token);
+            } else if (mode === "edit") {
+                await updateCategory(
+                    selectedCategory.id,
+                    categoryData,
+                    token
+                );
+            }
+
+            const updatedCategories = await getAllCategories();
+            dispatch(setCategories(updatedCategories));
+
+            setSelectedCategory(null);
+            setCurrentPage(1);
+            setMode(null);
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
         }
     };
 
@@ -93,53 +125,47 @@ export default function Categories() {
         <div>
             <h1>Catégories</h1>
 
-            <SearchBar
-                search={search}
-                onSearchChange={handleSearchChange}
-            />
+            <div className="table-toolbar">
+                <SearchBar
+                    search={search}
+                    onSearchChange={handleSearchChange}
+                />
 
-            <ActionButtons
-                onAdd={handleAdd}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                disabled={!selectedCategory}
-            />
+                <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleAdd}
+                >
+                    Nouvelle catégorie
+                </button>
+            </div>
 
             <DataTable
                 columns={columns}
                 rows={paginatedCategories}
                 onRowClick={handleRowClick}
+                onDelete={handleDelete}
+                selectedId={selectedCategory?.id}
             />
-
-            {mode === "detail" && (
-                <DetailPanel
-                    title="Détails de la catégorie"
-                    item={selectedCategory}
-                    fields={fields}
-                />
-            )}
-
-            {mode === "add" && (
-                <CategoryForm
-                    onSubmit={handleCreate}
-                    onCancel={handleCancel}
-                />
-            )}
-
-            {mode === "edit" && (
-                <section>
-                    <h2>Modifier une catégorie</h2>
-                    <button onClick={handleCancel}>
-                        Annuler
-                    </button>
-                </section>
-            )}
 
             <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
                 onPageChange={setCurrentPage}
             />
+
+            {(mode === "add" || mode === "edit") && (
+                <CategoryForm
+                    key={mode === "edit" ? selectedCategory.id : "add"}
+                    category={mode === "edit" ? selectedCategory : null}
+                    onSubmit={handleSubmit}
+                    onCancel={handleCancel}
+                />
+            )}
+
+            {errorMessage && (
+                <p className="error-message">{errorMessage}</p>
+            )}
         </div>
     );
 }
