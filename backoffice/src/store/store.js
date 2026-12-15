@@ -5,6 +5,7 @@ import authReducer from "./slices/authSlice";
 import userReducer from "./slices/userSlice";
 import publicationReducer from "./slices/publicationSlice";
 import categoryReducer from "./slices/categorySlice";
+import roleReducer from "./slices/roleSlice";
 
 export default configureStore({
   reducer: {
@@ -12,5 +13,6 @@ export default configureStore({
     user: userReducer,
     publication: publicationReducer,
     category: categoryReducer,
+    role: roleReducer,
   },
 });
