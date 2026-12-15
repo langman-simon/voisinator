@@ -15,17 +15,18 @@
   border-bottom: 1px solid var(--border);
 }
 
-.resource-form label {
+.resource-form label,
+.login-form label {
   font-size: 14px;
   font-weight: 600;
 }
 
 .resource-form input,
 .resource-form select,
-.resource-form textarea {
+.resource-form textarea,
+.login-form input {
   width: 100%;
   padding: 12px;
-  margin-bottom: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--surface);
@@ -34,7 +35,8 @@
 
 .resource-form input:focus,
 .resource-form select:focus,
-.resource-form textarea:focus {
+.resource-form textarea:focus,
+.login-form input:focus {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
@@ -71,47 +73,54 @@
   align-items: center;
   min-height: 100vh;
   padding: 24px;
+  background-color: var(--background);
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   width: 100%;
-  max-width: 420px;
-  padding: 40px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 20px #0000000d;
+  max-width: 380px;
 }
 
-.login-form h1,
-.login-form h2 {
-  text-align: center;
-  margin-bottom: 16px;
+.login-header {
+  margin-bottom: 32px;
+}
+
+.login-header h1 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.login-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .login-form label {
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: 8px;
 }
 
 .login-form input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.login-form input:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  padding: 14px;
+  margin-bottom: 20px;
 }
 
 .login-form button {
   width: 100%;
-  margin-top: 12px;
+  padding: 14px;
+  margin-top: 8px;
+  background-color: var(--accent);
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+}
+
+.login-form button:not(:disabled):hover {
+  background-color: var(--primary);
 }
 
 .form-field {
@@ -123,10 +132,6 @@
 .resource-form h2,
 .resource-form .form-actions {
   grid-column: 1 / -1;
-}
-
-.resource-form input {
-  margin-bottom: 0;
 }
 
 @media (max-width: 900px) {

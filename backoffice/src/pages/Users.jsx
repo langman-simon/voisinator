@@ -14,7 +14,8 @@ import DataTable from "../components/DataTable";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
 import UserForm from "../components/forms/UserForm";
-import { searchKeys, columns, fields } from "../config/userConfig";
+import { searchKeys, columns } from "../config/userConfig";
+import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 
@@ -35,7 +36,7 @@ export default function Users() {
         const response = await getAllUsers(token);
         dispatch(setUsers(response));
       } catch (error) {
-        console.error(error);
+        setErrorMessage(getErrorMessage(error));
       }
     };
 
@@ -114,6 +115,7 @@ export default function Users() {
       dispatch(setUsers(updatedUsers));
 
       setSelectedUser(null);
+      setCurrentPage(1);
       setMode(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -137,6 +139,12 @@ export default function Users() {
         onDelete={handleDelete}
         selectedId={selectedUser?.id}
       />
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
+
       {(mode === "add" || mode === "edit") && (
         <UserForm
           key={mode === "edit" ? selectedUser.id : "add"}
@@ -147,12 +155,6 @@ export default function Users() {
       )}
 
       {errorMessage && <p className="error-message">{errorMessage}</p>}
-
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
     </div>
   );
 }

@@ -41,17 +41,23 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       </h2>
 
       {isEditing && (
-        <div className="form-field">
-          <label>Identifiant</label>
-          <input type="text" value={user.id} readOnly />
-          <label>Rôle</label>
-          <input type="text" value={user.role_label} readOnly />
-        </div>
+        <>
+          <div className="form-field">
+            <label htmlFor="user-id">Identifiant</label>
+            <input id="user-id" type="text" value={user.id} readOnly />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="user-role">Rôle</label>
+            <input id="user-role" type="text" value={user.role_label} readOnly />
+          </div>
+        </>
       )}
 
       <div className="form-field">
-        <label>Pseudo</label>
+        <label htmlFor="user-pseudo">Pseudo</label>
         <input
+          id="user-pseudo"
           type="text"
           value={pseudo}
           onChange={(e) => setPseudo(e.target.value)}
@@ -61,8 +67,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       </div>
 
       <div className="form-field">
-        <label>Prénom</label>
+        <label htmlFor="user-first-name">Prénom</label>
         <input
+          id="user-first-name"
           type="text"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
@@ -72,8 +79,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       </div>
 
       <div className="form-field">
-        <label>Nom</label>
+        <label htmlFor="user-name">Nom</label>
         <input
+          id="user-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -83,8 +91,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       </div>
 
       <div className="form-field">
-        <label>Email</label>
+        <label htmlFor="user-email">Email</label>
         <input
+          id="user-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -97,8 +106,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       {!isEditing && (
         <>
           <div className="form-field">
-            <label>Mot de passe</label>
+            <label htmlFor="user-password">Mot de passe</label>
             <input
+              id="user-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -107,8 +117,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
             />
           </div>
           <div className="form-field">
-            <label>Confirmation du mot de passe</label>
+            <label htmlFor="user-password-confirmation">Confirmation du mot de passe</label>
             <input
+              id="user-password-confirmation"
               type="password"
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
@@ -120,8 +131,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       )}
 
       <div className="form-field">
-        <label>Adresse</label>
+        <label htmlFor="user-address">Adresse</label>
         <input
+          id="user-address"
           type="text"
           value={userAddress}
           onChange={(e) => setUserAddress(e.target.value)}
@@ -131,8 +143,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       </div>
 
       <div className="form-field">
-        <label>Rayon de recherche (km)</label>
+        <label htmlFor="user-radius">Rayon de recherche (km)</label>
         <input
+          id="user-radius"
           type="number"
           value={searchRadiusKm}
           onChange={(e) => setSearchRadiusKm(e.target.value)}
@@ -146,18 +159,19 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
       {isEditing && (
         <>
           <div className="form-field">
-            <label>Latitude</label>
-            <input type="text" value={user.latitude ?? ""} readOnly />
+            <label htmlFor="user-latitude">Latitude</label>
+            <input id="user-latitude" type="text" value={user.latitude ?? ""} readOnly />
           </div>
 
           <div className="form-field">
-            <label>Longitude</label>
-            <input type="text" value={user.longitude ?? ""} readOnly />
+            <label htmlFor="user-longitude">Longitude</label>
+            <input id="user-longitude" type="text" value={user.longitude ?? ""} readOnly />
           </div>
 
           <div className="form-field">
-            <label>Date de création</label>
+            <label htmlFor="user-created-at">Date de création</label>
             <input
+              id="user-created-at"
               type="text"
               value={new Date(user.created_at).toLocaleDateString("fr-BE")}
               readOnly
