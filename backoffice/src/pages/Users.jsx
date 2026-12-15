@@ -78,8 +78,27 @@ export default function Users() {
     setMode("detail");
   };
 
-  const handleDelete = () => {
-    console.log("Supprimer :", selectedUser);
+  const handleDelete = async () => {
+    if (!selectedUser) return;
+
+    //fenetre par defaut proposer par l'ia, a upgrade si on a le temps
+    if (!window.confirm("Supprimer cet utilisateur ?")) return;
+
+    setErrorMessage("");
+
+    try {
+      await deleteUser(selectedUser.id, token);
+
+      const updatedUsers = await getAllUsers(token);
+
+      dispatch(setUsers(updatedUsers));
+
+      setSelectedUser(null);
+      setCurrentPage(1);
+      setMode("detail");
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
   };
 
   // généré par IA
