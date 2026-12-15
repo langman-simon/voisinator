@@ -20,17 +20,18 @@
   height: 100vh;
   padding: 24px;
   background-color: var(--sidebar);
-  color: white;
+  color: var(--text);
+  border-right: 1px solid var(--border);
 }
 
 .sidebar h1 {
   margin-bottom: 4px;
+  color: var(--accent);
 }
 
 .sidebar > span {
-  color: #a1a1aa;
+  color: var(--text);
   font-size: 12px;
-  letter-spacing: 2px;
 }
 
 .sidebar nav {
@@ -44,28 +45,25 @@
 .sidebar nav a {
   padding: 12px;
   border-radius: var(--radius);
-  color: #d4d4d8;
+  color: var(--text);
   text-decoration: none;
   transition: background-color 0.2s;
 }
 
-.sidebar nav a:hover {
-  background-color: #3f3f46;
-}
-
+.sidebar nav a:hover,
 .sidebar nav a.active {
-  background-color: var(--primary);
-  color: white;
+  background-color: var(--primary-light);
+  color: var(--primary);
 }
 
 .sidebar button {
   padding: 12px;
   border: none;
-  border-radius: var(--radius);
-  background-color: #3f3f46;
-  color: white;
+  background-color: transparent;
+  color: var(--primary);
+  text-align: left;
 }
 
 .sidebar button:hover {
-  background-color: var(--primary);
+  background-color: var(--primary-light);
 }

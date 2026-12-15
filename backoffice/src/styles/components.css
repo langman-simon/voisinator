@@ -10,10 +10,9 @@
 
 .data-table th {
   padding: 16px;
-  background-color: #e4e4e7;
+  background-color: var(--table-header);
   text-align: left;
   font-size: 13px;
-  text-transform: uppercase;
 }
 
 .data-table td {
@@ -27,7 +26,7 @@
 }
 
 .data-table tbody tr:hover {
-  background-color: #fef2f2;
+  background-color: var(--primary-light);
 }
 
 .search-bar {
@@ -77,16 +76,16 @@
 }
 
 .btn-secondary:not(:disabled):hover {
-  background-color: #e4e4e7;
+  background-color: var(--table-header);
 }
 
 .btn-danger {
-  background-color: #fee2e2;
-  color: #b91c1c;
+  background-color: var(--primary-light);
+  color: var(--primary);
 }
 
 .btn-danger:not(:disabled):hover {
-  background-color: #fecaca;
+  background-color: #f5d7d4;
 }
 
 .pagination {
