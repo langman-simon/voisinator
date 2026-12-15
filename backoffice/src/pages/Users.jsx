@@ -15,6 +15,7 @@ import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
 import ActionButtons from "../components/ActionButtons";
+import UserForm from "../components/forms/UserForm";
 import { searchKeys, columns, fields } from "../config/userConfig";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
