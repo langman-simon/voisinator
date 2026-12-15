@@ -1,0 +1,55 @@
+info:
+  name: get users
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{baseUrl}}/user"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Users are returned as an array", () => {
+          expect(res.body).to.be.an("array");
+        });
+
+        test("Alice is present", () => {
+          const alice = res.body.find(
+            (user) => user.id === Number(bru.getEnvVar("aliceId"))
+          );
+
+          expect(alice).to.exist;
+          expect(alice.email).to.equal("alice.alba@email.com");
+        });
+
+        test("Users contain expected fields", () => {
+          res.body.forEach((user) => {
+            expect(user.id).to.be.a("number");
+            expect(user.pseudo).to.be.a("string");
+            expect(user.email).to.be.a("string");
+            expect(user.role_label).to.be.oneOf(["user", "admin"]);
+          });
+        });
+
+        test("Passwords are not exposed", () => {
+          res.body.forEach((user) => {
+            expect(user).not.to.have.property("password");
+            expect(user).not.to.have.property("password_hash");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

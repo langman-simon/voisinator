@@ -1,0 +1,38 @@
+info:
+  name: get category just created
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/category/{{categoryId}}"
+  auth:
+    type: bearer
+    token: "{{aliceToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Correct category returned", () => {
+          expect(res.body.id).to.equal(Number(bru.getEnvVar("categoryId")));
+          expect(res.body.label).to.equal("Bruno test");
+        });
+
+        test("Category values are correct", () => {
+          expect(res.body.description).to.equal("Categorie de test");
+          expect(res.body.icon).to.equal("people-outline");
+          expect(res.body.icon_color).to.equal("#FFFFFF");
+          expect(res.body.icon_background).to.equal("#123456");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

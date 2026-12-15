@@ -1,0 +1,30 @@
+info:
+  name: delete category
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/category/{{categoryId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 204", () => {
+          expect(res.status).to.equal(204);
+        });
+
+        test("Response body is empty", () => {
+          expect(res.getBody() == null || res.getBody() === "").to.be.true;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

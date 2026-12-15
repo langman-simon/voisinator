@@ -39,7 +39,12 @@ const router = Router();
  *       500:
  *         $ref: '#/components/responses/InternalServerError'
  */
-router.get("/", CategoryController.getAllCategories);
+router.get(
+  "/",
+  checkJWT,
+  checkRole(ROLES.USER, ROLES.ADMIN),
+  CategoryController.getAllCategories,
+);
 /**
  * @swagger
  * /category/{id}:
@@ -65,6 +70,8 @@ router.get("/", CategoryController.getAllCategories);
  */
 router.get(
   "/:id",
+  checkJWT,
+  checkRole(ROLES.USER, ROLES.ADMIN),
   validate(idValidator, "params"),
   CategoryController.getCategory,
 );

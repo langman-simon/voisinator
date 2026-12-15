@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{userPath}}/login"
+  url: "{{baseUrl}}/user/login"
   body:
     type: json
     data: |-
@@ -13,8 +13,6 @@ http:
         "email": "alice.alba@email.com",
         "password": "mdp"
       }
-  auth:
-    type: none
 
 runtime:
   scripts:
@@ -24,7 +22,6 @@ runtime:
           bru.setEnvVar("aliceToken", res.body.token);
           bru.setEnvVar("aliceId", res.body.user.id);
         }
-
     - type: tests
       code: |-
         test("Login successful", () => {
