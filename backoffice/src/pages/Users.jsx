@@ -123,10 +123,13 @@ export default function Users() {
   return (
     <div>
       <h1>Utilisateurs</h1>
-      <SearchBar search={search} onSearchChange={handleSearchChange} />
-      <button type="button" className="btn-primary" onClick={handleAdd}>
-        Nouvel utilisateur
-      </button>
+      <div className="table-toolbar">
+        <SearchBar search={search} onSearchChange={handleSearchChange} />
+
+        <button type="button" className="btn-primary" onClick={handleAdd}>
+          + Nouvel utilisateur
+        </button>
+      </div>
       <DataTable
         columns={columns}
         rows={paginatedUsers}

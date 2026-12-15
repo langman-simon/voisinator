@@ -140,3 +140,15 @@
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.table-toolbar .search-bar {
+  margin-bottom: 0;
+}
