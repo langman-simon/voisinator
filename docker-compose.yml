@@ -5,6 +5,8 @@ services:
       POSTGRES_USER: voisinator
       POSTGRES_PASSWORD: voisinator
       POSTGRES_DB: voisinator
+    ports:
+      - "3002:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/src/scripts/SQL/initDB.sql:/docker-entrypoint-initdb.d/init.sql:ro
