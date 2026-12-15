@@ -88,3 +88,50 @@
 .btn-danger:not(:disabled):hover {
   background-color: #fecaca;
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.pagination span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.detail-panel {
+  margin-top: 24px;
+  padding: 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 6px #0000000a;
+}
+
+.detail-panel h2 {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-panel p {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-panel p:last-child {
+  border-bottom: none;
+}
+
+.detail-panel strong {
+  display: inline-block;
+  min-width: 180px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+}
