@@ -1,21 +1,26 @@
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
-import { getAllCategories } from "../services/categoryService";
+import {
+    getAllCategories,
+    createCategory,
+} from "../services/categoryService";
 import { setCategories } from "../store/slices/categorySlice";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
+import ActionButtons from "../components/ActionButtons";
+import CategoryForm from "../components/forms/CategoryForm";
 import { searchKeys, columns, fields } from "../config/categoryConfig";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 
 export default function Categories() {
-    const categories = useSelector(
-        (state) => state.category.categories
-    );
+    const token = useSelector((state) => state.auth.token);
+    const categories = useSelector((state) => state.category.categories);
 
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [mode, setMode] = useState("detail");
 
     const dispatch = useDispatch();
 
@@ -50,8 +55,38 @@ export default function Categories() {
         setCurrentPage(1);
     };
 
+    const handleAdd = () => {
+        setMode("add");
+    };
+
+    const handleEdit = () => {
+        setMode("edit");
+    };
+
+    const handleCancel = () => {
+        setMode("detail");
+    };
+
     const handleRowClick = (category) => {
         setSelectedCategory(category);
+        setMode("detail");
+    };
+
+    const handleDelete = () => {
+        console.log("Supprimer :", selectedCategory);
+    };
+
+    const handleCreate = async (category) => {
+        try {
+            await createCategory(category, token);
+
+            const data = await getAllCategories();
+            dispatch(setCategories(data));
+
+            setMode("detail");
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     return (
@@ -63,17 +98,42 @@ export default function Categories() {
                 onSearchChange={handleSearchChange}
             />
 
+            <ActionButtons
+                onAdd={handleAdd}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                disabled={!selectedCategory}
+            />
+
             <DataTable
                 columns={columns}
                 rows={paginatedCategories}
                 onRowClick={handleRowClick}
             />
 
-            <DetailPanel
-                title="Détails de la catégorie"
-                item={selectedCategory}
-                fields={fields}
-            />
+            {mode === "detail" && (
+                <DetailPanel
+                    title="Détails de la catégorie"
+                    item={selectedCategory}
+                    fields={fields}
+                />
+            )}
+
+            {mode === "add" && (
+                <CategoryForm
+                    onSubmit={handleCreate}
+                    onCancel={handleCancel}
+                />
+            )}
+
+            {mode === "edit" && (
+                <section>
+                    <h2>Modifier une catégorie</h2>
+                    <button onClick={handleCancel}>
+                        Annuler
+                    </button>
+                </section>
+            )}
 
             <Pagination
                 currentPage={currentPage}
@@ -83,4 +143,3 @@ export default function Categories() {
         </div>
     );
 }
-
