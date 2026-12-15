@@ -3,7 +3,12 @@
 // https://react.dev/reference/react/useEffect
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
-import { getAllUsers } from "../services/userService";
+import {
+  createUser,
+  getAllUsers,
+  updateUser,
+  deleteUser,
+} from "../services/userService";
 import { setUsers } from "../store/slices/userSlice";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
@@ -19,6 +24,7 @@ export default function Users() {
   const users = useSelector((state) => state.user.users);
 
   const [selectedUser, setSelectedUser] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const [mode, setMode] = useState("detail");
 
@@ -76,6 +82,28 @@ export default function Users() {
     console.log("Supprimer :", selectedUser);
   };
 
+  // généré par IA
+  const handleSubmit = async (userData) => {
+    setErrorMessage("");
+
+    try {
+      if (mode === "add") {
+        await createUser(userData);
+      } else if (mode === "edit") {
+        await updateUser(selectedUser.id, userData, token);
+      }
+
+      const updatedUsers = await getAllUsers(token);
+
+      dispatch(setUsers(updatedUsers));
+
+      setSelectedUser(null);
+      setMode("detail");
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
+  };
+
   return (
     <div>
       <h1>Utilisateurs</h1>
@@ -99,19 +127,17 @@ export default function Users() {
         />
       )}
 
-      {mode === "add" && (
-        <section>
-          <h2>Ajouter un utilisateur</h2>
-          <button onClick={handleCancel}>Annuler</button>
-        </section>
+      {(mode === "add" || mode === "edit") && (
+        <UserForm
+          key={mode === "edit" ? selectedUser.id : "add"}
+          user={mode === "edit" ? selectedUser : null}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
       )}
 
-      {mode === "edit" && (
-        <section>
-          <h2>Modifier un utilisateur</h2>
-          <button onClick={handleCancel}>Annuler</button>
-        </section>
-      )}
+      {errorMessage && <p>{errorMessage}</p>}
+
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
