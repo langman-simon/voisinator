@@ -1,8 +1,8 @@
 /*généré par IA*/
 .resource-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
   margin-top: 24px;
   padding: 24px;
   background-color: var(--surface);
@@ -112,4 +112,25 @@
 .login-form button {
   width: 100%;
   margin-top: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resource-form h2,
+.resource-form .form-actions {
+  grid-column: 1 / -1;
+}
+
+.resource-form input {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .resource-form {
+    grid-template-columns: 1fr;
+  }
 }

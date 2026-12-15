@@ -11,10 +11,8 @@ import {
 } from "../services/userService";
 import { setUsers } from "../store/slices/userSlice";
 import DataTable from "../components/DataTable";
-import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
-import ActionButtons from "../components/ActionButtons";
 import UserForm from "../components/forms/UserForm";
 import { searchKeys, columns, fields } from "../config/userConfig";
 import usePagination from "../hooks/usePagination";
@@ -27,7 +25,7 @@ export default function Users() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [mode, setMode] = useState("detail");
+  const [mode, setMode] = useState(null);
 
   const dispatch = useDispatch();
 
@@ -63,40 +61,38 @@ export default function Users() {
   };
 
   const handleAdd = () => {
+    setSelectedUser(null);
+    setErrorMessage("");
     setMode("add");
-  };
-
-  const handleEdit = () => {
-    setMode("edit");
-  };
-
-  const handleCancel = () => {
-    setMode("detail");
   };
 
   const handleRowClick = (user) => {
     setSelectedUser(user);
-    setMode("detail");
+    setErrorMessage("");
+    setMode("edit");
   };
 
-  const handleDelete = async () => {
-    if (!selectedUser) return;
+  const handleCancel = () => {
+    setSelectedUser(null);
+    setErrorMessage("");
+    setMode(null);
+  };
 
-    //fenetre par defaut proposer par l'ia, a upgrade si on a le temps
-    if (!window.confirm("Supprimer cet utilisateur ?")) return;
+  // généré par IA
+  const handleDelete = async (user) => {
+    if (!window.confirm(`Supprimer ${user.pseudo} ?`)) return;
 
     setErrorMessage("");
 
     try {
-      await deleteUser(selectedUser.id, token);
+      await deleteUser(user.id, token);
 
       const updatedUsers = await getAllUsers(token);
-
       dispatch(setUsers(updatedUsers));
 
       setSelectedUser(null);
       setCurrentPage(1);
-      setMode("detail");
+      setMode(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     }
@@ -118,7 +114,7 @@ export default function Users() {
       dispatch(setUsers(updatedUsers));
 
       setSelectedUser(null);
-      setMode("detail");
+      setMode(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     }
@@ -128,25 +124,16 @@ export default function Users() {
     <div>
       <h1>Utilisateurs</h1>
       <SearchBar search={search} onSearchChange={handleSearchChange} />
-      <ActionButtons
-        onAdd={handleAdd}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        disabled={!selectedUser}
-      />
+      <button type="button" className="btn-primary" onClick={handleAdd}>
+        Nouvel utilisateur
+      </button>
       <DataTable
         columns={columns}
         rows={paginatedUsers}
         onRowClick={handleRowClick}
+        onDelete={handleDelete}
+        selectedId={selectedUser?.id}
       />
-      {mode === "detail" && (
-        <DetailPanel
-          title="Détails de l'utilisateur"
-          item={selectedUser}
-          fields={fields}
-        />
-      )}
-
       {(mode === "add" || mode === "edit") && (
         <UserForm
           key={mode === "edit" ? selectedUser.id : "add"}

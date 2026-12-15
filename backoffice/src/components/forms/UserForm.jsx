@@ -40,84 +40,131 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
         {isEditing ? "Modifier un utilisateur" : "Ajouter un utilisateur"}
       </h2>
 
-      <label>Pseudo</label>
-      <input
-        type="text"
-        value={pseudo}
-        onChange={(e) => setPseudo(e.target.value)}
-        maxLength={50}
-        required
-      />
+      {isEditing && (
+        <div className="form-field">
+          <label>Identifiant</label>
+          <input type="text" value={user.id} readOnly />
+          <label>Rôle</label>
+          <input type="text" value={user.role_label} readOnly />
+        </div>
+      )}
 
-      <label>Prénom</label>
-      <input
-        type="text"
-        value={firstName}
-        onChange={(e) => setFirstName(e.target.value)}
-        maxLength={50}
-        required
-      />
+      <div className="form-field">
+        <label>Pseudo</label>
+        <input
+          type="text"
+          value={pseudo}
+          onChange={(e) => setPseudo(e.target.value)}
+          maxLength={50}
+          required
+        />
+      </div>
 
-      <label>Nom</label>
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        maxLength={50}
-        required
-      />
+      <div className="form-field">
+        <label>Prénom</label>
+        <input
+          type="text"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          maxLength={50}
+          required
+        />
+      </div>
 
-      <label>Email</label>
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        maxLength={100}
-        readOnly={isEditing}
-        required
-      />
+      <div className="form-field">
+        <label>Nom</label>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={50}
+          required
+        />
+      </div>
+
+      <div className="form-field">
+        <label>Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          maxLength={100}
+          readOnly={isEditing}
+          required
+        />
+      </div>
 
       {!isEditing && (
         <>
-          <label>Mot de passe</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            maxLength={18}
-            required
-          />
-
-          <label>Confirmation du mot de passe</label>
-          <input
-            type="password"
-            value={passwordConfirmation}
-            onChange={(e) => setPasswordConfirmation(e.target.value)}
-            maxLength={18}
-            required
-          />
+          <div className="form-field">
+            <label>Mot de passe</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              maxLength={18}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label>Confirmation du mot de passe</label>
+            <input
+              type="password"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              maxLength={18}
+              required
+            />
+          </div>
         </>
       )}
 
-      <label>Adresse</label>
-      <input
-        type="text"
-        value={userAddress}
-        onChange={(e) => setUserAddress(e.target.value)}
-        maxLength={255}
-        required
-      />
+      <div className="form-field">
+        <label>Adresse</label>
+        <input
+          type="text"
+          value={userAddress}
+          onChange={(e) => setUserAddress(e.target.value)}
+          maxLength={255}
+          required
+        />
+      </div>
 
-      <label>Rayon de recherche (km)</label>
-      <input
-        type="number"
-        value={searchRadiusKm}
-        onChange={(e) => setSearchRadiusKm(e.target.value)}
-        min={1}
-        max={30}
-        step={1}
-        required
-      />
+      <div className="form-field">
+        <label>Rayon de recherche (km)</label>
+        <input
+          type="number"
+          value={searchRadiusKm}
+          onChange={(e) => setSearchRadiusKm(e.target.value)}
+          min={1}
+          max={30}
+          step={1}
+          required
+        />
+      </div>
+
+      {isEditing && (
+        <>
+          <div className="form-field">
+            <label>Latitude</label>
+            <input type="text" value={user.latitude ?? ""} readOnly />
+          </div>
+
+          <div className="form-field">
+            <label>Longitude</label>
+            <input type="text" value={user.longitude ?? ""} readOnly />
+          </div>
+
+          <div className="form-field">
+            <label>Date de création</label>
+            <input
+              type="text"
+              value={new Date(user.created_at).toLocaleDateString("fr-BE")}
+              readOnly
+            />
+          </div>
+        </>
+      )}
 
       <div className="form-actions">
         <button type="submit" className="btn-primary">

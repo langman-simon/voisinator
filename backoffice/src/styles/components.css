@@ -134,3 +134,9 @@
   text-align: center;
   color: var(--muted);
 }
+
+.data-table tbody tr.selected-row {
+  background-color: var(--primary-light);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
