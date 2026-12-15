@@ -129,7 +129,7 @@ export default function Users() {
         <SearchBar search={search} onSearchChange={handleSearchChange} />
 
         <button type="button" className="btn-primary" onClick={handleAdd}>
-          + Nouvel utilisateur
+          Nouvel utilisateur
         </button>
       </div>
       <DataTable
