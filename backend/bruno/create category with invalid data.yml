@@ -1,0 +1,50 @@
+info:
+  name: create category with invalid data
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/category"
+  body:
+    type: json
+    data: |-
+      {
+        "label": "Bruno invalid",
+        "description": "Categorie invalide",
+        "icon": "people-outline",
+        "icon_color": "invalid",
+        "icon_background": "#123456"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 400", () => {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("Validation errors are returned", () => {
+          expect(res.getBody().errors)
+            .to.be.an("array").and.not.be.empty;
+        });
+
+        test("Invalid color is rejected", () => {
+          const error = res.getBody().errors.find(
+            (error) => error.field === "icon_color"
+          );
+
+          expect(error).to.exist;
+          expect(error.rule).to.equal("hexCode");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

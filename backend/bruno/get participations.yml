@@ -1,0 +1,45 @@
+info:
+  name: get participations
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{baseUrl}}/participation"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Participations are returned as an array", () => {
+          expect(res.body).to.be.an("array");
+        });
+
+        test("Participations contain valid IDs", () => {
+          res.body.forEach((participation) => {
+            expect(participation.id).to.be.a("number");
+            expect(participation.user_id).to.be.a("number");
+            expect(participation.publication_id).to.be.a("number");
+          });
+        });
+
+        test("Participations contain user and publication information", () => {
+          res.body.forEach((participation) => {
+            expect(participation.pseudo).to.be.a("string");
+            expect(participation.publication_title).to.be.a("string");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

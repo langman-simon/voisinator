@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{userPath}}/register"
+  url: "{{baseUrl}}/user/register"
   body:
     type: json
     data: |-
@@ -22,8 +22,6 @@ http:
         "user_address": "Brussels",
         "search_radius_km": 10
       }
-  auth:
-    type: none
 
 runtime:
   scripts:

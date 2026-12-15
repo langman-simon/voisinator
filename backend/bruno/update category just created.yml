@@ -1,0 +1,47 @@
+info:
+  name: update category just created
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/category/{{categoryId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "description": "Categorie modifiee"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Correct category updated", () => {
+          expect(res.body.id).to.equal(Number(bru.getEnvVar("categoryId")));
+        });
+
+        test("Description is updated", () => {
+          expect(res.body.description).to.equal("Categorie modifiee");
+        });
+
+        test("Other fields remain unchanged", () => {
+          expect(res.body.label).to.equal("Bruno test");
+          expect(res.body.icon).to.equal("people-outline");
+          expect(res.body.icon_color).to.equal("#FFFFFF");
+          expect(res.body.icon_background).to.equal("#123456");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,41 @@
+info:
+  name: create category by user (forbidden)
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/category"
+  body:
+    type: json
+    data: |-
+      {
+        "label": "Categorie utilisateur",
+        "description": "Creation interdite",
+        "icon": "people-outline",
+        "icon_color": "#FFFFFF",
+        "icon_background": "#123456"
+      }
+  auth:
+    type: bearer
+    token: "{{aliceToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is 403", () => {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+        test("User has insufficient permissions", () => {
+          expect(res.getBody().message)
+            .to.equal("Action or page not allowed");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

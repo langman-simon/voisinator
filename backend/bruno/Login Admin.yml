@@ -1,0 +1,53 @@
+info:
+  name: Login Admin
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/user/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "admin@example.com",
+        "password": "mdp"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setEnvVar("adminToken", res.body.token);
+          bru.setEnvVar("adminId", res.body.user.id);
+        }
+    - type: tests
+      code: |-
+        test("Login successful", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("JWT returned", () => {
+          expect(res.body.token).to.be.a("string").and.not.be.empty;
+        });
+
+        test("Correct email returned", () => {
+          expect(res.body.user.email).to.equal("alice.alba@email.com");
+        });
+
+        test("User ID returned", () => {
+          expect(res.body.user.id).to.be.a("number");
+        });
+
+        test("Sensitive information not exposed", () => {
+          expect(res.body.user).not.to.have.property("password_hash");
+          expect(res.body.user).not.to.have.property("password");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
