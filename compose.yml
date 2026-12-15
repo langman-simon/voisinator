@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: voisinator
+      POSTGRES_PASSWORD: voisinator
+      POSTGRES_DB: voisinator
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/scripts/SQL/initDB.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "voisinator",
+          "-d",
+          "voisinator",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: voisinator
+      DB_PASSWORD: voisinator
+      DB_NAME: voisinator
+      JWT_SECRET: ${JWT_SECRET:-voisinator-local-development-only}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  uploads_data:

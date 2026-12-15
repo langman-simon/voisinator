@@ -7,6 +7,7 @@ import { useDispatch } from "react-redux";
 import { login } from "../store/slices/authSlice";
 import { getUserById } from "../services/userService";
 import { useNavigate } from "react-router";
+import getErrorMessage from "../utils/getErrorMessage";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -34,29 +35,45 @@ export default function Login() {
 
       navigate("/users", { replace: true });
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || error.message);
+      setErrorMessage(getErrorMessage(error));
     }
   };
 
   return (
-    <form onSubmit={handleLogin}>
-      <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="email"
-        autoCapitalize="none"
-      ></input>
-      <input
-        id="password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="••••••••"
-      ></input>
-      <button type="submit">se Connecter</button>
-      {errorMessage && <p>{errorMessage}</p>}
-    </form>
+    <div className="login-page">
+      <form className="login-form" onSubmit={handleLogin}>
+        <header className="login-header">
+          <h1>Voisinator</h1>
+          <p>Espionnez vos utilisateurs.</p>
+        </header>
+
+        <label htmlFor="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="vous@exemple.be"
+          autoCapitalize="none"
+          autoComplete="username"
+          required
+        />
+
+        <label htmlFor="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          autoComplete="current-password"
+          required
+        />
+        <button className="btn-primary" type="submit">
+          Se connecter
+        </button>
+        {errorMessage && <p className="error-message">{errorMessage}</p>}
+      </form>
+    </div>
   );
 }
