@@ -3,14 +3,19 @@
 // https://react.dev/reference/react/useEffect
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
-import { getAllUsers } from "../services/userService";
+import {
+  createUser,
+  getAllUsers,
+  updateUser,
+  deleteUser,
+} from "../services/userService";
 import { setUsers } from "../store/slices/userSlice";
 import DataTable from "../components/DataTable";
-import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
-import ActionButtons from "../components/ActionButtons";
-import { searchKeys, columns, fields } from "../config/userConfig";
+import UserForm from "../components/forms/UserForm";
+import { searchKeys, columns } from "../config/userConfig";
+import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 
@@ -19,8 +24,9 @@ export default function Users() {
   const users = useSelector((state) => state.user.users);
 
   const [selectedUser, setSelectedUser] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const [mode, setMode] = useState("detail");
+  const [mode, setMode] = useState(null);
 
   const dispatch = useDispatch();
 
@@ -30,7 +36,7 @@ export default function Users() {
         const response = await getAllUsers(token);
         dispatch(setUsers(response));
       } catch (error) {
-        console.error(error);
+        setErrorMessage(getErrorMessage(error));
       }
     };
 
@@ -56,67 +62,99 @@ export default function Users() {
   };
 
   const handleAdd = () => {
+    setSelectedUser(null);
+    setErrorMessage("");
     setMode("add");
-  };
-
-  const handleEdit = () => {
-    setMode("edit");
-  };
-
-  const handleCancel = () => {
-    setMode("detail");
   };
 
   const handleRowClick = (user) => {
     setSelectedUser(user);
-    setMode("detail");
+    setErrorMessage("");
+    setMode("edit");
   };
 
-  const handleDelete = () => {
-    console.log("Supprimer :", selectedUser);
+  const handleCancel = () => {
+    setSelectedUser(null);
+    setErrorMessage("");
+    setMode(null);
+  };
+
+  // généré par IA
+  const handleDelete = async (user) => {
+    if (!window.confirm(`Supprimer ${user.pseudo} ?`)) return;
+
+    setErrorMessage("");
+
+    try {
+      await deleteUser(user.id, token);
+
+      const updatedUsers = await getAllUsers(token);
+      dispatch(setUsers(updatedUsers));
+
+      setSelectedUser(null);
+      setCurrentPage(1);
+      setMode(null);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
+  };
+
+  // généré par IA
+  const handleSubmit = async (userData) => {
+    setErrorMessage("");
+
+    try {
+      if (mode === "add") {
+        await createUser(userData);
+      } else if (mode === "edit") {
+        await updateUser(selectedUser.id, userData, token);
+      }
+
+      const updatedUsers = await getAllUsers(token);
+
+      dispatch(setUsers(updatedUsers));
+
+      setSelectedUser(null);
+      setCurrentPage(1);
+      setMode(null);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
   };
 
   return (
     <div>
       <h1>Utilisateurs</h1>
-      <SearchBar search={search} onSearchChange={handleSearchChange} />
-      <ActionButtons
-        onAdd={handleAdd}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        disabled={!selectedUser}
-      />
+      <div className="table-toolbar">
+        <SearchBar search={search} onSearchChange={handleSearchChange} />
+
+        <button type="button" className="btn-primary" onClick={handleAdd}>
+          Nouvel utilisateur
+        </button>
+      </div>
       <DataTable
         columns={columns}
         rows={paginatedUsers}
         onRowClick={handleRowClick}
+        onDelete={handleDelete}
+        selectedId={selectedUser?.id}
       />
-      {mode === "detail" && (
-        <DetailPanel
-          title="Détails de l'utilisateur"
-          item={selectedUser}
-          fields={fields}
-        />
-      )}
-
-      {mode === "add" && (
-        <section>
-          <h2>Ajouter un utilisateur</h2>
-          <button onClick={handleCancel}>Annuler</button>
-        </section>
-      )}
-
-      {mode === "edit" && (
-        <section>
-          <h2>Modifier un utilisateur</h2>
-          <button onClick={handleCancel}>Annuler</button>
-        </section>
-      )}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={setCurrentPage}
       />
+
+      {(mode === "add" || mode === "edit") && (
+        <UserForm
+          key={mode === "edit" ? selectedUser.id : "add"}
+          user={mode === "edit" ? selectedUser : null}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+      )}
+
+      {errorMessage && <p className="error-message">{errorMessage}</p>}
     </div>
   );
 }

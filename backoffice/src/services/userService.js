@@ -1,5 +1,11 @@
 import apiInstance from "./apiService";
 
+const createUser = async (userData) => {
+  const response = await apiInstance.post("/user/register", userData);
+
+  return response.data;
+};
+
 const getUserById = async (id, token) => {
   const response = await apiInstance.get(`/user/${id}`, {
     headers: {
@@ -19,4 +25,24 @@ const getAllUsers = async (token) => {
   return response.data;
 };
 
-export { getUserById, getAllUsers };
+const updateUser = async (id, userData, token) => {
+  const response = await apiInstance.patch(`/user/${id}`, userData, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+const deleteUser = async (id, token) => {
+  const response = await apiInstance.delete(`/user/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export { createUser, getUserById, getAllUsers, updateUser, deleteUser };

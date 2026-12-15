@@ -257,3 +257,18 @@ export const isParticipating = async (SQLClient, { userId, publicationId }) => {
   );
   return rows.length > 0;
 };
+
+export const findAllPublicationsForAdmin = async (SQLClient) => {
+  const { rows } = await SQLClient.query(
+    `SELECT p.id, p.title, p.description, p.event_start_at, p.event_end_at,
+            p.event_address, p.max_participants, p.nb_participations,
+            p.cover_image, p.created_at,
+            p.category_id, c.label AS category_label,
+            p.user_id, u.pseudo AS author_pseudo
+     FROM publication p
+     JOIN category c ON c.id = p.category_id
+     JOIN "user" u ON u.id = p.user_id
+     ORDER BY p.created_at DESC`,
+  );
+  return rows;
+};

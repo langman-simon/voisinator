@@ -1,7 +1,8 @@
 export default function Pagination({ currentPage, totalPages, onPageChange }) {
   return (
-    <div>
+    <div className="pagination">
       <button
+        className="btn-secondary"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
       >
@@ -13,6 +14,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
       </span>
 
       <button
+        className="btn-secondary"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
       >

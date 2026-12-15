@@ -1,16 +1,18 @@
 import { NavLink } from "react-router";
 import { useDispatch } from "react-redux";
 import { logout } from "../store/slices/authSlice";
+import { clearUsers } from "../store/slices/userSlice";
 
 export default function SideBar() {
   const dispatch = useDispatch();
 
   const handleLogout = () => {
+    dispatch(clearUsers());
     dispatch(logout());
   };
 
   return (
-    <aside>
+    <aside className="sidebar">
       <h1>Voisinator</h1>
       <span>ADMIN</span>
 
