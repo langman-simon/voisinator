@@ -28,9 +28,12 @@ export default function DataTable({
             onClick={() => onRowClick(row)}
           >
             {columns.map((column) => (
-              <td key={column.key}>{row[column.key]}</td>
+              <td key={column.key}>
+                {column.render
+                  ? column.render(row)
+                  : row[column.key]}
+              </td>
             ))}
-
             <td>
               <div className="row-actions">
                 {onView && (
