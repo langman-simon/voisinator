@@ -156,11 +156,14 @@ export const deleteRole = async (req, res) => {
       })
      }
 
+     const result = await RoleModel.deleteRole(pool, req.val.id);
+
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Role not found" });
     }
     res.sendStatus(204);
   } catch (error) {
+    console.error(error);
     if (error.code === "23503") {
       return res.status(409).json({
         error: "Cannot delete role because it is referenced by other records",
