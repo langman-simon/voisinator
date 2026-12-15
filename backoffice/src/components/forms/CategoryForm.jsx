@@ -24,56 +24,94 @@ export default function CategoryForm({
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="resource-form" onSubmit={handleSubmit}>
             <h2>
                 {category ? "Modifier une catégorie" : "Ajouter une catégorie"}
             </h2>
 
-            <label>Nom</label>
-            <input
-                type="text"
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                required
-            />
+            {category && (
+                <div className="form-field">
+                    <label htmlFor="category-id">Identifiant</label>
+                    <input
+                        id="category-id"
+                        type="text"
+                        value={category.id}
+                        readOnly
+                    />
+                </div>
+            )}
 
-            <label>Description</label>
-            <input
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
-            />
+            <div className="form-field">
+                <label htmlFor="category-label">Nom</label>
+                <input
+                    id="category-label"
+                    type="text"
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
+                    maxLength={50}
+                    required
+                />
+            </div>
 
-            <label>Icône</label>
-            <input
-                type="text"
-                value={icon}
-                onChange={(e) => setIcon(e.target.value)}
-                required
-            />
+            <div className="form-field">
+                <label htmlFor="category-description">Description</label>
+                <input
+                    id="category-description"
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={255}
+                    required
+                />
+            </div>
 
-            <label>Couleur de l'icône</label>
-            <input
-                type="text"
-                value={iconColor}
-                onChange={(e) => setIconColor(e.target.value)}
-                required
-            />
+            <div className="form-field">
+                <label htmlFor="category-icon">Icône</label>
+                <input
+                    id="category-icon"
+                    type="text"
+                    value={icon}
+                    onChange={(e) => setIcon(e.target.value)}
+                    maxLength={100}
+                    required
+                />
+            </div>
 
-            <label>Couleur de fond</label>
-            <input
-                type="text"
-                value={iconBackground}
-                onChange={(e) => setIconBackground(e.target.value)}
-                required
-            />
+            <div className="form-field">
+                <label htmlFor="category-icon-color">Couleur de l'icône</label>
+                <input
+                    id="category-icon-color"
+                    type="text"
+                    value={iconColor}
+                    onChange={(e) => setIconColor(e.target.value)}
+                    required
+                />
+            </div>
 
-            <button type="submit">Enregistrer</button>
+            <div className="form-field">
+                <label htmlFor="category-icon-background">Couleur de fond</label>
+                <input
+                    id="category-icon-background"
+                    type="text"
+                    value={iconBackground}
+                    onChange={(e) => setIconBackground(e.target.value)}
+                    required
+                />
+            </div>
 
-            <button type="button" onClick={onCancel}>
-                Annuler
-            </button>
+            <div className="form-actions">
+                <button type="submit" className="btn-primary">
+                    Enregistrer
+                </button>
+
+                <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={onCancel}
+                >
+                    Annuler
+                </button>
+            </div>
         </form>
     );
 }
