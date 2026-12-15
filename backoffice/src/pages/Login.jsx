@@ -39,24 +39,28 @@ export default function Login() {
   };
 
   return (
-    <form onSubmit={handleLogin}>
-      <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="email"
-        autoCapitalize="none"
-      ></input>
-      <input
-        id="password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="••••••••"
-      ></input>
-      <button type="submit">se Connecter</button>
-      {errorMessage && <p>{errorMessage}</p>}
-    </form>
+    <div className="login-page">
+      <form className="login-form" onSubmit={handleLogin}>
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="email"
+          autoCapitalize="none"
+        ></input>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+        ></input>
+        <button className="btn-primary" type="submit">
+          se Connecter
+        </button>
+        {errorMessage && <p className="error-message">{errorMessage}</p>}
+      </form>
+    </div>
   );
 }
