@@ -313,4 +313,29 @@ const myPublications = async (req, res) => {
   }
 };
 
-export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate, myPublications}
+const getAllPublicationsAdmin = async (req, res) => {
+  try {
+    const publications = await publicationModel.findAllPublicationsForAdmin(pool);
+    return res.status(200).json(publications);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const adminDeletePublication = async (req, res) => {
+  try {
+    const deleted = await publicationModel.deletePublication(pool, {
+      id: Number(req.params.id),
+    });
+    if (!deleted) {
+      return res.status(404).json({ message: "Publication introuvable" });
+    }
+    return res.status(200).json({ message: "Publication supprimée" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate, myPublications, getAllPublicationsAdmin, adminDeletePublication}
