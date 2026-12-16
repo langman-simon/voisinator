@@ -26,6 +26,7 @@ const createCategory = async (category, token) => {
       Authorization: `Bearer ${token}`,
     },
   });
+
   return response.data;
 };
 
@@ -47,11 +48,6 @@ const deleteCategory = async (id, token) => {
 };
 
 export {
-  getAllCategories,
-  getCategoryById,
-  createCategory,
-  updateCategory,
-  deleteCategory,
   getAllCategories,
   getCategoryById,
   createCategory,
