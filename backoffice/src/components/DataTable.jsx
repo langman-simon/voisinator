@@ -6,7 +6,6 @@ export default function DataTable({
   rows,
   onRowClick,
   onDelete,
-  onView,
   selectedId,
 }) {
   return (
@@ -36,19 +35,6 @@ export default function DataTable({
             ))}
             <td>
               <div className="row-actions">
-                {onView && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onView(row);
-                    }}
-                  >
-                    Voir
-                  </button>
-                )}
-
                 <button
                   type="button"
                   className="btn-danger"
