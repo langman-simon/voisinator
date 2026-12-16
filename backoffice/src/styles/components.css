@@ -159,3 +159,62 @@
   gap: 12px;
   margin-top: 16px;
 }
+
+.icon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}
+
+.icon-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.icon-option:hover {
+  border-color: #D16255;
+}
+
+.icon-option ion-icon {
+  font-size: 24px;
+}
+
+.icon-picker small {
+  color: #777;
+  font-size: 12px;
+}
+
+.category-color-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-color-picker input[type="color"] {
+  width: 64px;
+  height: 44px;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.category-color-picker span {
+  font-size: 14px;
+  font-weight: 500;
+}

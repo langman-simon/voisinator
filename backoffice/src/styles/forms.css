@@ -139,3 +139,66 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Category Form - Généré par IA */
+
+.category-description,
+.category-appearance {
+    grid-column: 1 / -1;
+}
+
+.category-appearance {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.category-appearance h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.category-appearance-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+}
+
+.category-appearance-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.category-color-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-color-picker input[type="color"] {
+    width: 64px;
+    height: 44px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.category-icon-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+}
+
+.category-icon-preview ion-icon {
+    font-size: 36px;
+}
+
+@media (max-width: 900px) {
+    .category-appearance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Fin du code généré par IA */
