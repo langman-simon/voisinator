@@ -11,24 +11,18 @@ import DataTable from "../components/DataTable";
 import SearchBar from "../components/SearchBar";
 import Pagination from "../components/Pagination";
 import PublicationForm from "../components/forms/PublicationForm";
+import PublicationDetails from "../components/forms/PublicationDetails";
 import { searchKeys, columns } from "../config/publicationConfig";
 import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 
-// "18 déc." à partir de la date brute du serveur
 const formatShortDate = (isoString) =>
   new Date(isoString).toLocaleDateString("fr-BE", {
     day: "numeric",
     month: "short",
   });
 
-// "18 décembre 2026 à 15:00"
-const formatLongDate = (isoString) =>
-  new Date(isoString).toLocaleString("fr-BE", {
-    dateStyle: "long",
-    timeStyle: "short",
-  });
 
 export default function Publications() {
   const token = useSelector((state) => state.auth.token);
@@ -198,42 +192,11 @@ export default function Publications() {
       />
 
       {mode === "view" && selectedPublication && (
-        <div className="detail-panel">
-          <h2>Détail publication</h2>
-          <h3>{selectedPublication.title}</h3>
-          <p className="detail-subtitle">
-            {selectedPublication.category_label} •{" "}
-            {selectedPublication.author_pseudo}
-          </p>
-          <p>
-            {formatLongDate(selectedPublication.event_start_at)} •{" "}
-            {selectedPublication.event_address}
-          </p>
-          <p>
-            {selectedPublication.nb_participations} /{" "}
-            {selectedPublication.max_participants} participants
-          </p>
-          {selectedPublication.description && (
-            <p>{selectedPublication.description}</p>
-          )}
-
-          <div className="detail-actions">
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={() => handleDelete(selectedPublication)}
-            >
-              Supprimer
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleCancel}
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
+        <PublicationDetails
+          publication={selectedPublication}
+          onClose={handleCancel}
+          onDelete={handleDelete}
+        />
       )}
 
       {mode === "add" && (
