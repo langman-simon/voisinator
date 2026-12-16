@@ -147,3 +147,11 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Images envoyées par les utilisateurs
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Secrets
+backend/.env
+mobile/.env
