@@ -3,9 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon server.js",
-    "db": "node ./src/scripts/JS/initDB.js",
+    "start": "docker compose up -d --build",
+    "db": "docker compose stop api && docker compose run --rm --build api node ./src/scripts/JS/initDB.js && docker compose up -d",
     "genDoc": "node ./swagger/swagger_jsdoc.js"
   },
   "keywords": [],
