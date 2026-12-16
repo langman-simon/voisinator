@@ -29,7 +29,7 @@ export default function Categories() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await getAllCategories();
+        const response = await getAllCategories(token);
         dispatch(setCategories(response));
       } catch (error) {
         setErrorMessage(getErrorMessage(error));
@@ -84,7 +84,7 @@ export default function Categories() {
     try {
       await deleteCategory(category.id, token);
 
-      const updatedCategories = await getAllCategories();
+      const updatedCategories = await getAllCategories(token);
       dispatch(setCategories(updatedCategories));
 
       setSelectedCategory(null);
@@ -106,7 +106,7 @@ export default function Categories() {
         await updateCategory(selectedCategory.id, categoryData, token);
       }
 
-      const updatedCategories = await getAllCategories();
+      const updatedCategories = await getAllCategories(token);
       dispatch(setCategories(updatedCategories));
 
       setSelectedCategory(null);
