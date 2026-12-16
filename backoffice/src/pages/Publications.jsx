@@ -225,7 +225,11 @@ export default function Publications() {
             >
               Supprimer
             </button>
-            <button type="button" className="btn-secondary" onClick={handleCancel}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleCancel}
+            >
               Fermer
             </button>
           </div>
