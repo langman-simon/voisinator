@@ -33,7 +33,7 @@ runtime:
         });
 
         test("Correct email returned", () => {
-          expect(res.body.user.email).to.equal("alice.alba@email.com");
+          expect(res.body.user.email).to.equal("admin@example.com");
         });
 
         test("User ID returned", () => {
