@@ -267,6 +267,8 @@ const patchRoleByAdmin = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    console.log(req.authenticatedUser);
+
     if (
       user.role_label === ROLES.ADMIN &&
       Number(role_id) !== Number(user.role_id)
@@ -276,6 +278,12 @@ const patchRoleByAdmin = async (req, res) => {
       if (adminCount === 1) {
         return res.status(409).json({
           message: "The last admin cannot change his role",
+        });
+      }
+
+      if (user.id === req.authenticatedUser.id) {
+        return res.status(403).json({
+          message: "An admin cannot change his own role",
         });
       }
     }

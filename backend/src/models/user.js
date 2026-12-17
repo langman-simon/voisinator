@@ -269,3 +269,13 @@ export const countAdmins = async (SQLClient) => {
 
   return rows[0].admin_count;
 };
+
+export const lockAdminRole = async (SQLClient) => {
+  await SQLClient.query(
+    `SELECT id
+     FROM role
+     WHERE label = $1
+     FOR UPDATE`,
+    ["admin"],
+  );
+};

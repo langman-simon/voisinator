@@ -6,25 +6,21 @@ import swaggerUi from "swagger-ui-express";
 import { readFileSync } from "node:fs";
 
 const swaggerSpec = JSON.parse(
-  readFileSync(new URL("./swagger/spec.json", import.meta.url), "utf8")
+  readFileSync(new URL("./swagger/spec.json", import.meta.url), "utf8"),
 );
 
 const app = express();
 const port = 3001;
 
-app.use(cors({
-  origin: ["http://localhost:5173",
-    "https://editor.swagger.io"
-  ]
-}));
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "https://editor.swagger.io"],
+  }),
+);
 app.use(express.json());
 app.use("/uploads", express.static(UPLOAD_DIR));
-app.use(
-  "/api-docs",
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerSpec),
-);
-app.use(Router);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api/v1", Router);
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);
