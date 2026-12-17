@@ -47,7 +47,6 @@ export default function Users() {
 
         dispatch(setUsers(usersResponse));
         dispatch(setRoles(rolesResponse));
-        dispatch(setUsers(response));
       } catch (error) {
         setErrorMessage(getErrorMessage(error));
       }
@@ -172,7 +171,7 @@ export default function Users() {
         columns={columns}
         rows={paginatedUsers}
         onRowClick={handleRowClick}
-        onDelete={handleDelete}
+        onDelete={setUserToDelete}
         selectedId={selectedUser?.id}
         roleOptions={roles}
         onRoleChange={handleRoleChange}
