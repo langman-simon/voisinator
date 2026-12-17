@@ -19,7 +19,6 @@ export default function SideBar() {
       <nav>
         <NavLink to="/users">Utilisateurs</NavLink>
         <NavLink to="/publications">Publications</NavLink>
-        <NavLink to="/participations">Participations</NavLink>
         <NavLink to="/categories">Catégories</NavLink>
         <NavLink to="/roles">Rôles</NavLink>
       </nav>
