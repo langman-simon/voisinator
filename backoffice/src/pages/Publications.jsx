@@ -192,11 +192,42 @@ export default function Publications() {
       />
 
       {mode === "view" && selectedPublication && (
-        <PublicationDetails
-          publication={selectedPublication}
-          onClose={handleCancel}
-          onDelete={handleDelete}
-        />
+        <div className="detail-panel">
+          <h2>Détail publication</h2>
+          <h3>{selectedPublication.title}</h3>
+          <p className="detail-subtitle">
+            {selectedPublication.category_label} •{" "}
+            {selectedPublication.author_pseudo}
+          </p>
+          <p>
+            {formatLongDate(selectedPublication.event_start_at)} •{" "}
+            {selectedPublication.event_address}
+          </p>
+          <p>
+            {selectedPublication.nb_participations} /{" "}
+            {selectedPublication.max_participants} participants
+          </p>
+          {selectedPublication.description && (
+            <p>{selectedPublication.description}</p>
+          )}
+
+          <div className="detail-actions">
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => handleDelete(selectedPublication)}
+            >
+              Supprimer
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleCancel}
+            >
+              Fermer
+            </button>
+          </div>
+        </div>
       )}
 
       {mode === "add" && (

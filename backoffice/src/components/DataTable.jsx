@@ -7,6 +7,8 @@ export default function DataTable({
   onRowClick,
   onDelete,
   selectedId,
+  roleOptions = [],
+  onRoleChange,
 }) {
   return (
     <table className="data-table">
@@ -28,9 +30,26 @@ export default function DataTable({
           >
             {columns.map((column) => (
               <td key={column.key}>
-                {column.render
-                  ? column.render(row)
-                  : row[column.key]}
+                {column.key === "role_label" && onRoleChange ? (
+                  <select
+                    aria-label={`Rôle de ${row.pseudo}`}
+                    value={row.role_id}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={(event) =>
+                      onRoleChange(row, Number(event.target.value))
+                    }
+                  >
+                    {roleOptions.map((role) => (
+                      <option key={role.id} value={role.id}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : column.render ? (
+                  column.render(row)
+                ) : (
+                  row[column.key]
+                )}
               </td>
             ))}
             <td>
