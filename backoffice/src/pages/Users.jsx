@@ -7,6 +7,7 @@ import {
   createUser,
   getAllUsers,
   updateUser,
+  updateUserRole,
   deleteUser,
 } from "../services/userService";
 import { setUsers } from "../store/slices/userSlice";
@@ -18,13 +19,19 @@ import { searchKeys, columns } from "../config/userConfig";
 import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
+import { getAllRoles } from "../services/roleService";
+import { setRoles } from "../store/slices/roleSlice";
+import PopupDelete from "../components/PopupDelete";
 
 export default function Users() {
   const token = useSelector((state) => state.auth.token);
   const users = useSelector((state) => state.user.users);
+  const roles = useSelector((state) => state.role.roles);
 
   const [selectedUser, setSelectedUser] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [mode, setMode] = useState(null);
 
@@ -33,7 +40,13 @@ export default function Users() {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await getAllUsers(token);
+        const [usersResponse, rolesResponse] = await Promise.all([
+          getAllUsers(token),
+          getAllRoles(token),
+        ]);
+
+        dispatch(setUsers(usersResponse));
+        dispatch(setRoles(rolesResponse));
         dispatch(setUsers(response));
       } catch (error) {
         setErrorMessage(getErrorMessage(error));
@@ -80,22 +93,30 @@ export default function Users() {
   };
 
   // généré par IA
-  const handleDelete = async (user) => {
-    if (!window.confirm(`Supprimer ${user.pseudo} ?`)) return;
+  const handleDelete = async () => {
+    if (!userToDelete) return;
 
     setErrorMessage("");
+    setIsDeleting(true);
 
     try {
-      await deleteUser(user.id, token);
+      await deleteUser(userToDelete.id, token);
 
       const updatedUsers = await getAllUsers(token);
       dispatch(setUsers(updatedUsers));
 
-      setSelectedUser(null);
+      if (selectedUser?.id === userToDelete.id) {
+        setSelectedUser(null);
+        setMode(null);
+      }
+
       setCurrentPage(1);
-      setMode(null);
+      setUserToDelete(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+      setUserToDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -122,6 +143,21 @@ export default function Users() {
     }
   };
 
+  const handleRoleChange = async (user, roleId) => {
+    if (roleId === user.role_id) return;
+
+    setErrorMessage("");
+
+    try {
+      await updateUserRole(user.id, roleId, token);
+
+      const updatedUsers = await getAllUsers(token);
+      dispatch(setUsers(updatedUsers));
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
+  };
+
   return (
     <div>
       <h1>Utilisateurs</h1>
@@ -138,6 +174,8 @@ export default function Users() {
         onRowClick={handleRowClick}
         onDelete={handleDelete}
         selectedId={selectedUser?.id}
+        roleOptions={roles}
+        onRoleChange={handleRoleChange}
       />
       <Pagination
         currentPage={currentPage}
@@ -155,6 +193,16 @@ export default function Users() {
       )}
 
       {errorMessage && <p className="error-message">{errorMessage}</p>}
+
+      {userToDelete && (
+        <PopupDelete
+          title="Supprimer cet utilisateur ?"
+          message={`Cette action est irréversible. Voulez-vous vraiment supprimer ${userToDelete.pseudo} ?`}
+          onCancel={() => setUserToDelete(null)}
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+        />
+      )}
     </div>
   );
 }
