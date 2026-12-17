@@ -16,6 +16,7 @@ import { searchKeys, columns } from "../config/publicationConfig";
 import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
+import PopupDelete from "../components/PopupDelete";
 
 const formatShortDate = (isoString) =>
   new Date(isoString).toLocaleDateString("fr-BE", {
@@ -33,6 +34,9 @@ export default function Publications() {
   const [selectedPublication, setSelectedPublication] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [mode, setMode] = useState(null); // null | "view" | "add"
+
+  const [publicationToDelete, setPublicationToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -104,22 +108,30 @@ export default function Publications() {
     setMode(null);
   };
 
-  const handleDelete = async (publication) => {
-    if (!window.confirm(`Supprimer "${publication.title}" ?`)) return;
+    const handleDelete = async () => {
+    if (!publicationToDelete) return;
 
     setErrorMessage("");
+    setIsDeleting(true);
 
     try {
-      await deletePublication(publication.id, token);
+      await deletePublication(publicationToDelete.id, token);
 
       const updatedPublications = await getAllPublications(token);
       dispatch(setPublications(updatedPublications));
 
-      setSelectedPublication(null);
+      if (selectedPublication?.id === publicationToDelete.id) {
+        setSelectedPublication(null);
+        setMode(null);
+      }
+
       setCurrentPage(1);
-      setMode(null);
+      setPublicationToDelete(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+      setPublicationToDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -181,8 +193,7 @@ export default function Publications() {
         columns={columns}
         rows={paginatedPublications}
         onRowClick={handleView}
-        onView={handleView}
-        onDelete={handleDelete}
+        onDelete={setPublicationToDelete}
         selectedId={selectedPublication?.id}
       />
       <Pagination
@@ -192,42 +203,11 @@ export default function Publications() {
       />
 
       {mode === "view" && selectedPublication && (
-        <div className="detail-panel">
-          <h2>Détail publication</h2>
-          <h3>{selectedPublication.title}</h3>
-          <p className="detail-subtitle">
-            {selectedPublication.category_label} •{" "}
-            {selectedPublication.author_pseudo}
-          </p>
-          <p>
-            {formatLongDate(selectedPublication.event_start_at)} •{" "}
-            {selectedPublication.event_address}
-          </p>
-          <p>
-            {selectedPublication.nb_participations} /{" "}
-            {selectedPublication.max_participants} participants
-          </p>
-          {selectedPublication.description && (
-            <p>{selectedPublication.description}</p>
-          )}
-
-          <div className="detail-actions">
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={() => handleDelete(selectedPublication)}
-            >
-              Supprimer
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleCancel}
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
+        <PublicationDetails
+          publication={selectedPublication}
+          onClose={handleCancel}
+          onDelete={setPublicationToDelete}
+        />
       )}
 
       {mode === "add" && (
@@ -239,6 +219,15 @@ export default function Publications() {
       )}
 
       {errorMessage && <p className="error-message">{errorMessage}</p>}
+      {publicationToDelete && (
+        <PopupDelete
+          title="Supprimer cette publication ?"
+          message={`Cette action est irréversible. Voulez-vous vraiment supprimer « ${publicationToDelete.title} » ?`}
+          onCancel={() => setPublicationToDelete(null)}
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+        />
+      )}
     </div>
   );
 }
