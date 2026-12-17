@@ -27,6 +27,9 @@ const router = Router();
  *     tags:
  *       - Category
  *     summary: Get all categories
+ *     description: Authenticated user or administrator access required.
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Categories successfully retrieved
@@ -36,8 +39,12 @@ const router = Router();
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/Category'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       403:
+ *         $ref: '#/components/responses/ForbiddenError'
  *       500:
- *         $ref: '#/components/responses/InternalServerError'
+ *         $ref: '#/components/responses/ProtectedInternalServerError'
  */
 router.get(
   "/",
@@ -52,6 +59,9 @@ router.get(
  *     tags:
  *       - Category
  *     summary: Get a category by ID
+ *     description: Authenticated user or administrator access required.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - $ref: '#/components/parameters/IdParameter'
  *     responses:
@@ -63,10 +73,14 @@ router.get(
  *               $ref: '#/components/schemas/Category'
  *       400:
  *         $ref: '#/components/responses/ValidationError'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       403:
+ *         $ref: '#/components/responses/ForbiddenError'
  *       404:
  *         $ref: '#/components/responses/CategoryNotFound'
  *       500:
- *         $ref: '#/components/responses/InternalServerError'
+ *         $ref: '#/components/responses/ProtectedInternalServerError'
  */
 router.get(
   "/:id",
