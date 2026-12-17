@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from "../services/password.js";
 import { getGeocodeFromAdress } from "../services/geolocalisation.js";
 import jwt from "jsonwebtoken";
 import { ROLES } from "../constants/roles.js";
+import { countAdmins } from "../models/user.js";
 
 const login = async (req, res) => {
   try {
@@ -266,6 +267,19 @@ const patchRoleByAdmin = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    if (
+      user.role_label === ROLES.ADMIN &&
+      Number(role_id) !== Number(user.role_id)
+    ) {
+      const adminCount = await countAdmins(pool);
+
+      if (adminCount === 1) {
+        return res.status(409).json({
+          message: "The last admin cannot change his role",
+        });
+      }
+    }
+
     await userModel.updateUser(pool, { id, role_id });
 
     return res.status(200).json({ message: "User updated successfully" });
@@ -284,6 +298,12 @@ const deleteUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         message: "User not found",
+      });
+    }
+
+    if (user.role_label === ROLES.ADMIN) {
+      return res.status(403).json({
+        message: "User is an admin so he cannot be deleted",
       });
     }
 

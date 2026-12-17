@@ -257,3 +257,15 @@ export const checkIfUserExistById = async (SQLClient, { id }) => {
 
   return rows[0].exists;
 };
+
+export const countAdmins = async (SQLClient) => {
+  const { rows } = await SQLClient.query(
+    `SELECT COUNT(*)::int AS admin_count
+     FROM "user" AS u
+     JOIN role AS r ON r.id = u.role_id
+     WHERE r.label = $1`,
+    ["admin"],
+  );
+
+  return rows[0].admin_count;
+};
