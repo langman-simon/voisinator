@@ -164,6 +164,23 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+export const getAllUsersV2 = async (req, res) => {
+  try {
+    const users = await userModel.readAllUsers(pool);
+
+    return res.status(200).json({
+      total: users.length,
+      users: users,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
 const patchUser = async (req, res) => {
   try {
     let {

@@ -3,13 +3,13 @@ variables:
   - name: baseUrl
     value: http://localhost:3001/api/v1
   - name: aliceToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicHNldWRvIjoiYWxpY2VfdXNlciIsImVtYWlsIjoiYWxpY2UuYWxiYUBlbWFpbC5jb20iLCJpYXQiOjE3OTc1MTg5MjIsImV4cCI6MTc5NzUyMjUyMn0.9dMBlpQq1f3n5zMkHpmXeyVbgfOR22cuqnJYfwetMI4
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicHNldWRvIjoiYWxpY2VfdXNlciIsImVtYWlsIjoiYWxpY2UuYWxiYUBlbWFpbC5jb20iLCJpYXQiOjE3OTc1MjA0OTgsImV4cCI6MTc5NzUyNDA5OH0.R0HvYmtU0b7y1Bg_FFAgqvAmSzEa2wNsYBD9PNOLgjI
   - name: aliceId
     value:
       type: number
       data: "8"
   - name: adminToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicHNldWRvIjoiQWRtaW5Qc2V1ZG8iLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk3NTE4OTIzLCJleHAiOjE3OTc1MjI1MjN9.3w2hjfxiJ3aPoCpdGCz6EUtdaESdF6VdYOMppGqcsIc
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicHNldWRvIjoiQWRtaW5Qc2V1ZG8iLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk3NTIwNDk4LCJleHAiOjE3OTc1MjQwOTh9.wGYlAhmo81nfOxeLmBMEAx_XEyigoBKmwSJt_ww9t6U
   - name: adminId
     value:
       type: number
@@ -17,6 +17,8 @@ variables:
   - name: categoryId
     value:
       type: number
-      data: "8"
+      data: "9"
   - name: explorer
     value: explore?radiusKm=10
+  - name: baseUrlV2
+    value: http://localhost:3001/api/v2
