@@ -36,7 +36,6 @@ const updateCategory = async (id, category, token) => {
       Authorization: `Bearer ${token}`,
     },
   });
-
   return response.data;
 };
 

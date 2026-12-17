@@ -26,7 +26,6 @@ const deletePublication = async (id, token) => {
       Authorization: `Bearer ${token}`,
     },
   });
-
   return response.data;
 };
 
