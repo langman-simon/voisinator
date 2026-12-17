@@ -35,6 +35,20 @@ const updateUser = async (id, userData, token) => {
   return response.data;
 };
 
+const updateUserRole = async (id, roleId, token) => {
+  const response = await apiInstance.patch(
+    `/user/${id}/role`,
+    { role_id: roleId },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return response.data;
+};
+
 const deleteUser = async (id, token) => {
   const response = await apiInstance.delete(`/user/${id}`, {
     headers: {
@@ -45,4 +59,11 @@ const deleteUser = async (id, token) => {
   return response.data;
 };
 
-export { createUser, getUserById, getAllUsers, updateUser, deleteUser };
+export {
+  createUser,
+  getUserById,
+  getAllUsers,
+  updateUser,
+  updateUserRole,
+  deleteUser,
+};
