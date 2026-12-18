@@ -53,7 +53,9 @@ const login = async (req, res) => {
 
 const getMe = async (req, res) => {
   try {
-    const user = req.authenticatedUser;
+    const user = await userModel.readUserById(pool, {
+      id: req.user.id,
+    });
     if (!user) return res.status(401).json({ message: "User not found" });
     return res.status(200).json(user);
   } catch (error) {
@@ -220,6 +222,12 @@ const patchUser = async (req, res) => {
       });
     }
 
+    if (password !== undefined && password !== null && req.user.id !== id) {
+      return res.status(403).json({
+        message: "You cannot change another user's password",
+      });
+    }
+
     // généré par IA
     if ((latitude == null) !== (longitude == null)) {
       return res
@@ -280,7 +288,7 @@ const patchRoleByAdmin = async (req, res) => {
     const { status } = await userModel.updateUserRole(pool, {
       id,
       role_id,
-      adminId: req.authenticatedUser.id,
+      adminId: req.user.id,
     });
 
     switch (status) {
@@ -332,7 +340,7 @@ const deleteUser = async (req, res) => {
 
     const { status } = await userModel.deleteUser(pool, {
       id,
-      actorId: req.authenticatedUser.id,
+      actorId: req.user.id,
     });
 
     switch (status) {

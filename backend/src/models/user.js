@@ -181,10 +181,7 @@ export const deleteUser = async (SQLClient, { id, actorId }) => {
       return { status: "UNAUTHORIZED" };
     }
 
-    if (
-      actor.role_label !== ROLES.ADMIN &&
-      (actor.role_label !== ROLES.USER || actor.id !== id)
-    ) {
+    if (actor.role_label !== ROLES.ADMIN && actor.id !== id) {
       await client.query("ROLLBACK");
       return { status: "FORBIDDEN" };
     }

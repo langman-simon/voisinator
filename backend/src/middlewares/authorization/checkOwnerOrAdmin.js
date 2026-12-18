@@ -1,7 +1,7 @@
 import { ROLES } from "../../constants/roles.js";
 
 export const checkOwnerOrAdmin = (req, res, next) => {
-  const user = req.authenticatedUser;
+  const user = req.user;
 
   if (!user) {
     return res.status(401).json({

@@ -67,8 +67,13 @@ export const checkJWT = async (req, res, next) => {
       });
     }
 
-    req.user = decoded;
-    req.authenticatedUser = user;
+    req.user = {
+      id: user.id,
+      pseudo: user.pseudo,
+      email: user.email,
+      role_id: user.role_id,
+      role_label: user.role_label,
+    };
 
     return next();
   } catch (error) {
