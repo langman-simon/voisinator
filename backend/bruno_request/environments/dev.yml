@@ -3,13 +3,13 @@ variables:
   - name: baseUrl
     value: http://localhost:3001/api/v1
   - name: aliceToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicHNldWRvIjoiYWxpY2VfdXNlciIsImVtYWlsIjoiYWxpY2UuYWxiYUBlbWFpbC5jb20iLCJpYXQiOjE3OTc1MjE3MTMsImV4cCI6MTc5NzUyNTMxM30.si4uqPddTaFKMrVEnu7lnoPt3q-6vQ63mDUgMVHPig0
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicHNldWRvIjoiYWxpY2VfdXNlciIsImVtYWlsIjoiYWxpY2UuYWxiYUBlbWFpbC5jb20iLCJpYXQiOjE3OTc1OTEwNzksImV4cCI6MTc5NzU5NDY3OX0.lahZJqCceEt6W2x3RyUAwx6lR2MByHKltXvkJarkqko
   - name: aliceId
     value:
       type: number
       data: "8"
   - name: adminToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicHNldWRvIjoiQWRtaW5Qc2V1ZG8iLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk3NTIxNzE0LCJleHAiOjE3OTc1MjUzMTR9.kUv8PAGocpAuC-5ln-sq1iZtqYEV3sh_dziP4oP-qrY
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicHNldWRvIjoiQWRtaW5Qc2V1ZG8iLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk3NTkxMDc5LCJleHAiOjE3OTc1OTQ2Nzl9.3Wf31HitRY54QLzbPqAnbKsKGhjS0pHYhboZ7f0UIgU
   - name: adminId
     value:
       type: number

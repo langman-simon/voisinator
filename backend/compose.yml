@@ -1,3 +1,5 @@
+name: voisinator
+
 services:
   db:
     image: postgres:17
@@ -9,7 +11,7 @@ services:
       - "3002:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/src/scripts/SQL/initDB.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./src/scripts/SQL/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
     healthcheck:
       test:
         [
@@ -27,7 +29,7 @@ services:
       retries: 10
 
   api:
-    build: ./backend
+    build: .
     ports:
       - "3001:3001"
     environment:

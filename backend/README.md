@@ -22,10 +22,6 @@ REST développée avec Node.js, Express et PostgreSQL.
 docker compose up
 ```
 
-Docker Compose construit l'image du backend si nécessaire et démarre les
-services API et PostgreSQL. Il n'est pas nécessaire d'installer les
-dépendances npm manuellement pour lancer les conteneurs.
-
 Le fichier `backend/.env` contient les variables d'environnement nécessaires
 à la configuration de l'application. Dans les conteneurs, les paramètres
 de connexion à PostgreSQL sont adaptés par la configuration Compose.
@@ -39,7 +35,7 @@ de connexion à PostgreSQL sont adaptés par la configuration Compose.
 | Documentation Swagger | `http://localhost:3001/api-docs` |
 | Images                | `http://localhost:3001/uploads/` |
 
-La V2 propose notamment un nouveau format de réponse pour `GET /user`,
+La V2 propose notamment un nouveau format de réponse pour getAllUsers `GET /user`,
 tout en conservant la V1 accessible.
 
 Les identifiants des comptes administrateur et utilisateur sont disponibles
@@ -74,9 +70,7 @@ réinitialiser la base puis de démarrer les services en arrière-plan.
 2. Vérifier que les services Docker sont démarrés.
 3. Ouvrir la collection `bruno_request` dans Bruno.
 4. Sélectionner l'environnement `dev`.
-5. Exécuter les requêtes dans l'ordre défini dans la collection.
-   Les requêtes de connexion actualisent les tokens utilisés par les
-   requêtes protégées suivantes.
+5. lancer la collection.
 
 ## Arrêt des services
 
