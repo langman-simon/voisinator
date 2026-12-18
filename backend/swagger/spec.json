@@ -7,8 +7,12 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3001",
-      "description": "Development server"
+      "url": "http://localhost:3001/api/v1",
+      "description": "API Version 1"
+    },
+    {
+      "url": "http://localhost:3001/api/v2",
+      "description": "API Version 2"
     }
   ],
   "components": {

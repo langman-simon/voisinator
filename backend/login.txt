@@ -1,0 +1,9 @@
+ADMIN
+
+email : admin@example.com
+password : mdp
+
+USER
+
+email : user@example.com
+password : mdp
