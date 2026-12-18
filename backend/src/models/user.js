@@ -1,3 +1,5 @@
+import { ROLES } from "../constants/roles.js";
+
 export const createUser = async (
   SQLClient,
   {
@@ -164,11 +166,40 @@ export const updateUser = async (
   return rows[0];
 };
 
-export const deleteUser = async (SQLClient, { id }) => {
+export const deleteUser = async (SQLClient, { id, actorId }) => {
   const client = await SQLClient.connect();
 
   try {
-    await client.query("BEGIN");
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+
+    await lockAdminRole(client);
+
+    const actor = await readUserById(client, { id: actorId });
+
+    if (!actor) {
+      await client.query("ROLLBACK");
+      return { status: "UNAUTHORIZED" };
+    }
+
+    if (
+      actor.role_label !== ROLES.ADMIN &&
+      (actor.role_label !== ROLES.USER || actor.id !== id)
+    ) {
+      await client.query("ROLLBACK");
+      return { status: "FORBIDDEN" };
+    }
+
+    const user = await readUserById(client, { id });
+
+    if (!user) {
+      await client.query("ROLLBACK");
+      return { status: "NOT_FOUND" };
+    }
+
+    if (user.role_label === ROLES.ADMIN) {
+      await client.query("ROLLBACK");
+      return { status: "ADMIN_PROTECTED" };
+    }
 
     const { rows: affectedPublications } = await client.query(
       `SELECT p.id
@@ -223,7 +254,7 @@ export const deleteUser = async (SQLClient, { id }) => {
 
     await client.query("COMMIT");
 
-    return rowCount > 0;
+    return { status: rowCount > 0 ? "DELETED" : "NOT_FOUND" };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -278,4 +309,59 @@ export const lockAdminRole = async (SQLClient) => {
      FOR UPDATE`,
     ["admin"],
   );
+};
+
+export const updateUserRole = async (SQLClient, { id, role_id, adminId }) => {
+  const client = await SQLClient.connect();
+
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+
+    await lockAdminRole(client);
+
+    const admin = await readUserById(client, { id: adminId });
+
+    if (admin?.role_label !== ROLES.ADMIN) {
+      await client.query("ROLLBACK");
+      return { status: "FORBIDDEN" };
+    }
+
+    const user = await readUserById(client, { id });
+
+    if (!user) {
+      await client.query("ROLLBACK");
+      return { status: "NOT_FOUND" };
+    }
+
+    if (
+      user.role_label === ROLES.ADMIN &&
+      Number(role_id) !== Number(user.role_id)
+    ) {
+      const adminCount = await countAdmins(client);
+
+      if (adminCount === 1) {
+        await client.query("ROLLBACK");
+        return { status: "LAST_ADMIN" };
+      }
+
+      if (user.id === admin.id) {
+        await client.query("ROLLBACK");
+        return { status: "OWN_ROLE" };
+      }
+    }
+
+    await updateUser(client, { id, role_id });
+
+    await client.query("COMMIT");
+
+    return { status: "UPDATED" };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23503") {
+      return { status: "ROLE_NOT_FOUND" };
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
 };

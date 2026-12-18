@@ -42,12 +42,13 @@ initialement envisagé avec le résultat final.
 
 ## Améliorations possibles
 
-- [À compléter]
+- 
 
 ## Utilisation de l'intelligence artificielle
 
 Une grande partie du code a été générée à l'aide d'une intelligence
 artificielle, puis analysée par les membres de notre équipe.
+
 Les décisions finales concernant l'architecture, la logique métier,
 les modifications et le code retenu nous appartiennent et relèvent
 de notre responsabilité.
