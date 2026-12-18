@@ -15,6 +15,7 @@ import { searchKeys, columns } from "../config/categoryConfig";
 import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
+import PopupDelete from "../components/PopupDelete";
 
 export default function Categories() {
   const token = useSelector((state) => state.auth.token);
@@ -23,6 +24,8 @@ export default function Categories() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [mode, setMode] = useState(null);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -37,7 +40,7 @@ export default function Categories() {
     };
 
     fetchCategories();
-  }, [dispatch]);
+  }, [token, dispatch]);
 
   const {
     search,
@@ -76,22 +79,30 @@ export default function Categories() {
   };
 
   // Généré par IA
-  const handleDelete = async (category) => {
-    if (!window.confirm(`Supprimer ${category.label} ?`)) return;
+  const handleDelete = async () => {
+    if (!categoryToDelete) return;
 
     setErrorMessage("");
+    setIsDeleting(true);
 
     try {
-      await deleteCategory(category.id, token);
+      await deleteCategory(categoryToDelete.id, token);
 
       const updatedCategories = await getAllCategories(token);
       dispatch(setCategories(updatedCategories));
 
-      setSelectedCategory(null);
+      if (selectedCategory?.id === categoryToDelete.id) {
+        setSelectedCategory(null);
+        setMode(null);
+      }
+
       setCurrentPage(1);
-      setMode(null);
+      setCategoryToDelete(null);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+      setCategoryToDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -133,7 +144,7 @@ export default function Categories() {
         columns={columns}
         rows={paginatedCategories}
         onRowClick={handleRowClick}
-        onDelete={handleDelete}
+        onDelete={setCategoryToDelete}
         selectedId={selectedCategory?.id}
       />
 
@@ -153,6 +164,17 @@ export default function Categories() {
       )}
 
       {errorMessage && <p className="error-message">{errorMessage}</p>}
+      {categoryToDelete && (
+        <PopupDelete
+          title="Supprimer cette catégorie ?"
+          message={`Cette action est irréversible. Voulez-vous vraiment supprimer ${categoryToDelete.label} ?`}
+          onCancel={() => {
+            if (!isDeleting) setCategoryToDelete(null);
+          }}
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+        />
+      )}
     </div>
   );
 }

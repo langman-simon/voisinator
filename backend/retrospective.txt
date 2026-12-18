@@ -1,0 +1,54 @@
+# Voisinator — Rétrospective du projet backend
+
+## Évolution du projet
+
+Le pré-dossier a été volontairement conservé dans sa version initiale,
+sans modification après le développement. Certaines différences avec
+la version finale du projet sont donc normales : nous avons adapté nos
+choix, corrigé des incohérences et fait évoluer les fonctionnalités
+au cours de la réalisation. Cette démarche permet de comparer le projet
+initialement envisagé avec le résultat final.
+
+## Fonctionnalités implémentées
+
+- Inscription et authentification des utilisateurs (JWT, hachage des mots de passe).
+- Consultation, modification et suppression des comptes utilisateurs.
+- Administration des utilisateurs, attribution des rôles et protection des administrateurs.
+- Gestion des rôles et des catégories.
+- Création, consultation, modification et suppression des publications.
+- Exploration des publications par rayon géographique, recherche et filtres.
+- Consultation de ses propres publications.
+- Géocodage des adresses et gestion des coordonnées géographiques.
+- Téléversement et consultation des images de couverture.
+- Inscription aux événements, désinscription et consultation des participations.
+- Gestion du nombre de participants et de la capacité des événements.
+
+## Aspects techniques et fonctionnalités supplémentaires
+
+- API REST versionnée (V1 et V2).
+- Validation des données et contrôles d'autorisation.
+- Transactions SQL (suppression d'un utilisateur et création d'une participation).
+- Conteneurisation Docker Compose.
+- Tests automatisés Bruno et documentation Swagger.
+- Bonus réalisés : [À compléter]
+
+## Points forts
+
+- [À compléter]
+
+## Points faibles
+
+- [À compléter]
+
+## Améliorations possibles
+
+- 
+
+## Utilisation de l'intelligence artificielle
+
+Une grande partie du code a été générée à l'aide d'une intelligence
+artificielle, puis analysée par les membres de notre équipe.
+
+Les décisions finales concernant l'architecture, la logique métier,
+les modifications et le code retenu nous appartiennent et relèvent
+de notre responsabilité.

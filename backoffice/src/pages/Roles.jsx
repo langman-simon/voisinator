@@ -15,10 +15,14 @@ import getErrorMessage from "../utils/getErrorMessage";
 import usePagination from "../hooks/usePagination";
 import useSearch from "../hooks/useSearch";
 import RoleForm from "../components/forms/RoleForm";
+import PopupDelete from "../components/PopupDelete";
 
 export default function Roles() {
     const [mode, setMode] = useState(null);
     const [selectedRole, setSelectedRole] = useState(null);
+
+    const [roleToDelete, setRoleToDelete] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const token = useSelector((state) => state.auth.token);
     const roles = useSelector((state) => state.role.roles);
@@ -70,6 +74,45 @@ export default function Roles() {
         setMode(null);
     };
 
+    const handleDeleteRequest = (role) => {
+        if (role.label === "admin" || role.label === "user") {
+            setErrorMessage("Les rôles système ne peuvent pas être supprimés.");
+            return;
+        }
+
+        setErrorMessage("");
+        setRoleToDelete(role);
+    };
+
+    // Généré par IA
+    const handleDelete = async () => {
+        if (!roleToDelete || isDeleting) return;
+
+        setErrorMessage("");
+        setIsDeleting(true);
+
+        try {
+            await deleteRole(roleToDelete.id, token);
+
+            const updatedRoles = await getAllRoles(token);
+            dispatch(setRoles(updatedRoles));
+
+            if (selectedRole?.id === roleToDelete.id) {
+                setSelectedRole(null);
+                setMode(null);
+            }
+
+            setCurrentPage(1);
+            setRoleToDelete(null);
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+            setRoleToDelete(null);
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+    // Fin du code généré par IA
+
     const handleSubmit = async (roleData) => {
         setErrorMessage("");
 
@@ -102,32 +145,6 @@ export default function Roles() {
         setMode("edit");
     };
 
-    const handleDelete = async (role) => {
-        if (role.label === "admin" || role.label === "user") {
-            setErrorMessage("Les rôles système ne peuvent pas être supprimés.");
-            return;
-        }
-
-        if (!window.confirm(`Supprimer ${role.label} ?`)) {
-            return;
-        }
-
-        setErrorMessage("");
-
-        try {
-            await deleteRole(role.id, token);
-
-            const updatedRoles = await getAllRoles(token);
-            dispatch(setRoles(updatedRoles));
-
-            setSelectedRole(null);
-            setCurrentPage(1);
-            setMode(null);
-        } catch (error) {
-            setErrorMessage(getErrorMessage(error));
-        }
-    };
-
     return (
         <div>
             <h1>Rôles</h1>
@@ -151,7 +168,7 @@ export default function Roles() {
                 columns={columns}
                 rows={paginatedRoles}
                 onRowClick={handleRowClick}
-                onDelete={handleDelete}
+                onDelete={handleDeleteRequest}
                 selectedId={selectedRole?.id}
             />
 
@@ -172,6 +189,17 @@ export default function Roles() {
 
             {errorMessage && (
                 <p className="error-message">{errorMessage}</p>
+            )}
+            {roleToDelete && (
+                <PopupDelete
+                    title="Supprimer ce rôle ?"
+                    message={`Cette action est irréversible. Voulez-vous vraiment supprimer ${roleToDelete.label} ?`}
+                    onCancel={() => {
+                        if (!isDeleting) setRoleToDelete(null);
+                    }}
+                    onConfirm={handleDelete}
+                    isLoading={isDeleting}
+                />
             )}
         </div>
     );

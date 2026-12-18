@@ -5,7 +5,6 @@ import { hashPassword, verifyPassword } from "../services/password.js";
 import { getGeocodeFromAdress } from "../services/geolocalisation.js";
 import jwt from "jsonwebtoken";
 import { ROLES } from "../constants/roles.js";
-import { countAdmins } from "../models/user.js";
 
 const login = async (req, res) => {
   try {
@@ -278,39 +277,52 @@ const patchRoleByAdmin = async (req, res) => {
   try {
     const { id, role_id } = req.val;
 
-    const user = await userModel.readUserById(pool, { id });
+    const { status } = await userModel.updateUserRole(pool, {
+      id,
+      role_id,
+      adminId: req.authenticatedUser.id,
+    });
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
+    switch (status) {
+      case "FORBIDDEN":
+        return res.status(403).json({
+          message: "Admin privileges required",
+        });
 
-    console.log(req.authenticatedUser);
+      case "NOT_FOUND":
+        return res.status(404).json({
+          message: "User not found",
+        });
 
-    if (
-      user.role_label === ROLES.ADMIN &&
-      Number(role_id) !== Number(user.role_id)
-    ) {
-      const adminCount = await countAdmins(pool);
+      case "ROLE_NOT_FOUND":
+        return res.status(404).json({
+          message: "Role not found",
+        });
 
-      if (adminCount === 1) {
+      case "LAST_ADMIN":
         return res.status(409).json({
           message: "The last admin cannot change his role",
         });
-      }
 
-      if (user.id === req.authenticatedUser.id) {
+      case "OWN_ROLE":
         return res.status(403).json({
           message: "An admin cannot change his own role",
         });
-      }
+
+      case "UPDATED":
+        return res.status(200).json({
+          message: "User updated successfully",
+        });
+
+      default:
+        throw new Error("Unexpected status");
     }
-
-    await userModel.updateUser(pool, { id, role_id });
-
-    return res.status(200).json({ message: "User updated successfully" });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ message: "Internal server error" });
+
+    return res.status(500).json({
+      message: "Internal server error",
+    });
   }
 };
 
@@ -318,25 +330,40 @@ const deleteUser = async (req, res) => {
   try {
     const { id } = req.val;
 
-    const user = await userModel.readUserById(pool, { id });
-
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found",
-      });
-    }
-
-    if (user.role_label === ROLES.ADMIN) {
-      return res.status(403).json({
-        message: "User is an admin so he cannot be deleted",
-      });
-    }
-
-    await userModel.deleteUser(pool, { id });
-
-    return res.status(200).json({
-      message: "User deleted successfully",
+    const { status } = await userModel.deleteUser(pool, {
+      id,
+      actorId: req.authenticatedUser.id,
     });
+
+    switch (status) {
+      case "UNAUTHORIZED":
+        return res.status(401).json({
+          message: "User not found",
+        });
+
+      case "FORBIDDEN":
+        return res.status(403).json({
+          message: "Action not allowed",
+        });
+
+      case "NOT_FOUND":
+        return res.status(404).json({
+          message: "User not found",
+        });
+
+      case "ADMIN_PROTECTED":
+        return res.status(403).json({
+          message: "User is an admin so he cannot be deleted",
+        });
+
+      case "DELETED":
+        return res.status(200).json({
+          message: "User deleted successfully",
+        });
+
+      default:
+        throw new Error("Unexpected status");
+    }
   } catch (error) {
     console.error(error);
 
