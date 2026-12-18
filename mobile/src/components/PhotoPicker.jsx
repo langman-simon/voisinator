@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { colors } from '../theme/colors';
 import { imageUrl } from '../services/imageUrl';
+import CameraCapture from './CameraCapture';
 
 //Made by AI
 export default function PhotoPicker({ label, photos, onChange, max = 1 }) {
+  const [cameraVisible, setCameraVisible] = useState(false);
+
   function addPhoto(uri) {
     const next = max === 1 ? [uri] : [...photos, uri].slice(0, max);
     onChange(next);
@@ -14,24 +18,19 @@ export default function PhotoPicker({ label, photos, onChange, max = 1 }) {
   async function pickFromGallery() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      quality: 0.7,
+      quality: 0.4,
     });
     if (result.canceled) return;
     addPhoto(result.assets[0].uri);
   }
 
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(
-        'Autorisation refusée',
-        "Active l'accès à l'appareil photo dans les réglages du téléphone."
-      );
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-    if (result.canceled) return;
-    addPhoto(result.assets[0].uri);
+  function takePhoto() {
+    setCameraVisible(true);
+  }
+
+  function handleCapture(uri) {
+    addPhoto(uri);
+    setCameraVisible(false);
   }
 
   function askSource() {
@@ -71,6 +70,12 @@ export default function PhotoPicker({ label, photos, onChange, max = 1 }) {
           </Pressable>
         )}
       </ScrollView>
+
+      <CameraCapture
+        visible={cameraVisible}
+        onCapture={handleCapture}
+        onClose={() => setCameraVisible(false)}
+      />
     </View>
   );
 }

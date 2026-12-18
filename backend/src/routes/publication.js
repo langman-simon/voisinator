@@ -23,20 +23,19 @@ import { checkRole } from "../middlewares/authorization/checkRole.js";
 import { ROLES } from "../constants/roles.js";
 
 const router = Router();
-router.get("/explore", checkJWT, explorePublications);
-router.get("/mine", checkJWT, myPublications);
-router.get("/admin", checkJWT, checkRole(ROLES.ADMIN), getAllPublicationsAdmin);
-router.delete("/admin/:id", checkJWT, checkRole(ROLES.ADMIN), validate(idValidator, "params"), adminDeletePublication);
+router.use(checkJWT);
+router.get("/explore", explorePublications);
+router.get("/mine", myPublications);
 
-router.get("/:id",checkJWT, validate(idValidator, "params"), findPublicationById);
-router.get("/:categoryId",validate(idValidator, "params"), findPublicationByCategoryId);
-router.get("/:title",validate(titleValidator), findPublicationsByTitle);
-router.get("/:latitude/:longitude/:kmRadius", findPublicationsByRadius);
-router.get("/:userId",validate(idValidator, "params"), findPublicationByUserId);
-router.post("/",checkJWT, validate(createPublicationValidator, "body"),addPublication);
+router.get("/admin", checkRole(ROLES.ADMIN), getAllPublicationsAdmin);
+router.delete("/admin/:id", checkRole(ROLES.ADMIN), validate(idValidator, "params"), adminDeletePublication);
+
+router.post("/", validate(createPublicationValidator, "body"),addPublication);
+router.get("/:id", validate(idValidator, "params"), findPublicationById);
 router.patch("/:id",validate(idValidator),validate(patchPublicationValidator, "body"), patchPublication);
-router.delete("/:id",checkJWT, validate(idValidator, "params"), deletePublication);
-router.delete("/:id/participate", checkJWT, validate(idValidator, "params"), unparticipate);
-router.post("/:id/participate", checkJWT, validate(idValidator, "params"), participate);
+router.delete("/:id", validate(idValidator, "params"), deletePublication);
+
+router.delete("/:id/participate", validate(idValidator, "params"), unparticipate);
+router.post("/:id/participate", validate(idValidator, "params"), participate);
 
 export default router;

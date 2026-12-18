@@ -69,6 +69,10 @@ const patchPublication = async (req, res) => {
       return res.status(404).json({ message: "Publication not found" });
     }
 
+    if (publication.user_id !== req.user.id) {
+      return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
+    }
+
     /*Will be undefined if no changes --> keep the last address*/
     let longitude;
     let latitude;
@@ -110,13 +114,14 @@ const deletePublication = async (req, res) => {
       id,
     });
 
+    if (!publication) {
+      return res.status(404).json({ message: "Publication introuvable" });
+    }
+
     if (publication.user_id !== req.user.id) {
       return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
     }
 
-    if (!publication) {
-      return res.status(404).json({ message: "Publication introuvable" });
-    }
     await publicationModel.deletePublication(pool, { id });
     return res.status(200).json({ message: "Publication supprimée" });
   } catch (error) {
