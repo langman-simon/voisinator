@@ -1,9 +1,6 @@
-export const searchKeys = [
-    "id",
-    "label",
-];
+export const searchKeys = ["id", "label"];
 
 export const columns = [
-    { key: "id", label: "ID" },
-    { key: "label", label: "Nom" },
+  { key: "id", label: "ID" },
+  { key: "label", label: "Nom" },
 ];

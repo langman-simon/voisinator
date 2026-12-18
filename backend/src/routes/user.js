@@ -26,22 +26,17 @@ const router = Router();
 
 router.post("/login", validate(loginValidator, "body"), login);
 router.post("/register", validate(createUserValidator, "body"), register);
-router.get("/me", checkJWT, checkRole(ROLES.USER, ROLES.ADMIN), getMe);
-router.get(
-  "/:id",
-  checkJWT,
-  validate(idValidator, "params"),
-  checkRole(ROLES.USER, ROLES.ADMIN),
-  checkOwnerOrAdmin,
-  getUser,
-);
 
-router.get("/", checkJWT, checkRole(ROLES.ADMIN), getAllUsers);
+router.use(checkJWT);
+
+router.get("/me", getMe);
+
+router.get("/", checkRole(ROLES.ADMIN), getAllUsers);
+
+router.get("/:id", validate(idValidator, "params"), checkOwnerOrAdmin, getUser);
 
 router.patch(
   "/:id",
-  checkJWT,
-  checkRole(ROLES.USER, ROLES.ADMIN),
   validate(idValidator, "params"),
   checkOwnerOrAdmin,
   validate(patchUserValidator, "body"),
@@ -50,7 +45,6 @@ router.patch(
 
 router.patch(
   "/:id/role",
-  checkJWT,
   checkRole(ROLES.ADMIN),
   validate(idValidator, "params"),
   validate(patchRoleByAdminValidator, "body"),
@@ -59,9 +53,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  checkJWT,
   validate(idValidator, "params"),
-  checkRole(ROLES.USER, ROLES.ADMIN),
   checkOwnerOrAdmin,
   deleteUser,
 );

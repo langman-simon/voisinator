@@ -6,11 +6,7 @@ import * as icons from "ionicons/icons";
 addIcons(icons);
 defineCustomElements(window);
 
-export const searchKeys = [
-  "id",
-  "label",
-  "description",
-];
+export const searchKeys = ["id", "label", "description"];
 
 export const columns = [
   { key: "id", label: "ID" },
@@ -20,18 +16,18 @@ export const columns = [
     key: "icon",
     label: "Icône",
     render: (row) => (
-        <ion-icon
-            name={row.icon}
-            style={{
-                fontSize: "24px",
-                color: row.icon_color,
-                backgroundColor: row.icon_background,
-                padding: "8px",
-                borderRadius: "8px",
-            }}
-        />
+      <ion-icon
+        name={row.icon}
+        style={{
+          fontSize: "24px",
+          color: row.icon_color,
+          backgroundColor: row.icon_background,
+          padding: "8px",
+          borderRadius: "8px",
+        }}
+      />
     ),
-},
+  },
   { key: "icon_color", label: "Couleur de l'icône" },
   { key: "icon_background", label: "Couleur de fond" },
 ];

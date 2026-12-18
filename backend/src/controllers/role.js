@@ -96,10 +96,9 @@ export const createRole = async (req, res) => {
  */
 export const updateRole = async (req, res) => {
   try {
-
     const existingRole = await RoleModel.readRole(pool, req.val.id);
 
-    if (!existingRole){
+    if (!existingRole) {
       return res.status(404).json({ error: "Role not found" });
     }
 
@@ -116,11 +115,11 @@ export const updateRole = async (req, res) => {
     }
     res.status(200).json(role);
   } catch (error) {
-  if (error.code === "23505") {
-    return res.status(409).json({
-      error: "Role already exists",
-    });
-  }
+    if (error.code === "23505") {
+      return res.status(409).json({
+        error: "Role already exists",
+      });
+    }
     res.status(500).json({ error: "Failed to update role" });
   }
 };
@@ -143,20 +142,19 @@ export const updateRole = async (req, res) => {
  */
 export const deleteRole = async (req, res) => {
   try {
+    const existingRole = await RoleModel.readRole(pool, req.val.id);
 
-     const existingRole = await RoleModel.readRole(pool, req.val.id);
-
-     if (!existingRole) {
+    if (!existingRole) {
       return res.status(404).json({ error: "Role not found" });
-     }
+    }
 
-     if (isSystemRole(existingRole)){
+    if (isSystemRole(existingRole)) {
       return res.status(403).json({
         error: "System roles cannot be deleted",
-      })
-     }
+      });
+    }
 
-     const result = await RoleModel.deleteRole(pool, req.val.id);
+    const result = await RoleModel.deleteRole(pool, req.val.id);
 
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Role not found" });

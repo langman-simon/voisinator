@@ -24,7 +24,6 @@ const formatShortDate = (isoString) =>
     month: "short",
   });
 
-
 export default function Publications() {
   const token = useSelector((state) => state.auth.token);
   const publications = useSelector((state) => state.publication.publications);
@@ -108,7 +107,7 @@ export default function Publications() {
     setMode(null);
   };
 
-    const handleDelete = async () => {
+  const handleDelete = async () => {
     if (!publicationToDelete) return;
 
     setErrorMessage("");

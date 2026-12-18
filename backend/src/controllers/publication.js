@@ -1,23 +1,30 @@
 import * as publicationModel from "../models/publication.js";
-import * as publicationService from "../services/geolocalisation.js"
+import * as publicationService from "../services/geolocalisation.js";
 import * as userModel from "../models/user.js";
 import { pool } from "../database/db.js";
 
 const addPublication = async (req, res) => {
   const {
-    categoryId, 
-    title, 
-    description, 
-    eventStartAt, 
-    eventEndAt, 
-    eventAddress, 
+    categoryId,
+    title,
+    description,
+    eventStartAt,
+    eventEndAt,
+    eventAddress,
     maxParticipants,
-    coverImage
+    coverImage,
   } = req.body;
 
   const userId = req.user.id;
 
-  if (!categoryId || !title || !eventStartAt || !eventEndAt || !eventAddress || !maxParticipants) {
+  if (
+    !categoryId ||
+    !title ||
+    !eventStartAt ||
+    !eventEndAt ||
+    !eventAddress ||
+    !maxParticipants
+  ) {
     return res.status(400).json({ message: "Champs obligatoires manquants" });
   }
 
@@ -28,17 +35,17 @@ const addPublication = async (req, res) => {
     }
 
     const publication = await publicationModel.createPublication(pool, {
-      userId, 
-      categoryId, 
-      title, 
-      description, 
-      eventStartAt, 
+      userId,
+      categoryId,
+      title,
+      description,
+      eventStartAt,
       eventEndAt,
       eventAddress,
-      longitude : coords.longitude, 
-      latitude : coords.latitude, 
+      longitude: coords.longitude,
+      latitude: coords.latitude,
       maxParticipants,
-      coverImage
+      coverImage,
     });
     return res.status(201).json(publication);
   } catch (error) {
@@ -57,7 +64,7 @@ const patchPublication = async (req, res) => {
     eventEndAt,
     eventAddress,
     maxParticipants,
-    coverImage
+    coverImage,
   } = req.body;
 
   try {
@@ -70,7 +77,9 @@ const patchPublication = async (req, res) => {
     }
 
     if (publication.user_id !== req.user.id) {
-      return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
+      return res
+        .status(403)
+        .json({ message: "Vous n'êtes pas l'auteur de cette publication" });
     }
 
     /*Will be undefined if no changes --> keep the last address*/
@@ -79,7 +88,8 @@ const patchPublication = async (req, res) => {
 
     /*Need it if the user want to change the address, have to recalculate it*/
     if (eventAddress != null && eventAddress !== publication.event_address) {
-      const coords = await publicationService.getGeocodeFromAdress(eventAddress);
+      const coords =
+        await publicationService.getGeocodeFromAdress(eventAddress);
       if (!coords) {
         return res.status(400).json({ message: "Adresse introuvable" });
       }
@@ -88,17 +98,17 @@ const patchPublication = async (req, res) => {
     }
 
     await publicationModel.updatePublication(pool, {
-        id,
-        categoryId,
-        title,
-        description,
-        eventStartAt,
-        eventEndAt,
-        longitude,
-        latitude,
-        eventAddress,
-        maxParticipants,
-        coverImage
+      id,
+      categoryId,
+      title,
+      description,
+      eventStartAt,
+      eventEndAt,
+      longitude,
+      latitude,
+      eventAddress,
+      maxParticipants,
+      coverImage,
     });
     return res.status(200).json({ message: "Publication mise à jour !" });
   } catch (error) {
@@ -108,7 +118,7 @@ const patchPublication = async (req, res) => {
 };
 
 const deletePublication = async (req, res) => {
-  const id  = req.params.id;
+  const id = req.params.id;
   try {
     const publication = await publicationModel.findPublicationById(pool, {
       id,
@@ -119,7 +129,9 @@ const deletePublication = async (req, res) => {
     }
 
     if (publication.user_id !== req.user.id) {
-      return res.status(403).json({ message: "Vous n'êtes pas l'auteur de cette publication" });
+      return res
+        .status(403)
+        .json({ message: "Vous n'êtes pas l'auteur de cette publication" });
     }
 
     await publicationModel.deletePublication(pool, { id });
@@ -130,71 +142,88 @@ const deletePublication = async (req, res) => {
   }
 };
 
-const findPublicationById = async(req, res) => {
-  const id  = req.params.id;
-  const userId = req.user.id
-  try{
-    const publication = await publicationModel.findPublicationById(pool, {id, userId});
-    if(!publication) return res.status(404).json({message: "Publication introuvable"});
+const findPublicationById = async (req, res) => {
+  const id = req.params.id;
+  const userId = req.user.id;
+  try {
+    const publication = await publicationModel.findPublicationById(pool, {
+      id,
+      userId,
+    });
+    if (!publication)
+      return res.status(404).json({ message: "Publication introuvable" });
     return res.status(200).json(publication);
-  } catch(error){
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
-}
+};
 
-const findPublicationsByTitle = async(req, res) => {
-    const title = req.params.title;
-    try{
-    const publication = await publicationModel.findPublicationsByTitle(pool, {title});
-    if(!publication) return res.status(404).json({message: "Publication introuvable"});
+const findPublicationsByTitle = async (req, res) => {
+  const title = req.params.title;
+  try {
+    const publication = await publicationModel.findPublicationsByTitle(pool, {
+      title,
+    });
+    if (!publication)
+      return res.status(404).json({ message: "Publication introuvable" });
     return res.status(200).json(publication);
-  } catch(error){
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
-}
+};
 
-const findPublicationByUserId = async(req, res) => {
-  const userId  = req.params.userId;
-  try{
-    const publication = await publicationModel.findPublicationsByUserId(pool, {userId});
-    if(!publication) return res.status(404).json({message: "Publication introuvable"});
+const findPublicationByUserId = async (req, res) => {
+  const userId = req.params.userId;
+  try {
+    const publication = await publicationModel.findPublicationsByUserId(pool, {
+      userId,
+    });
+    if (!publication)
+      return res.status(404).json({ message: "Publication introuvable" });
     return res.status(200).json(publication);
-  } catch(error){
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
-}
+};
 
-const findPublicationByCategoryId = async(req, res) => {
-  const categoryId  = req.params.categoryId;
-  try{
-    const publication = await publicationModel.findPublicationByCategoryId(pool, {categoryId});
-    if(!publication) return res.status(404).json({message: "Publication introuvable"});
+const findPublicationByCategoryId = async (req, res) => {
+  const categoryId = req.params.categoryId;
+  try {
+    const publication = await publicationModel.findPublicationByCategoryId(
+      pool,
+      { categoryId },
+    );
+    if (!publication)
+      return res.status(404).json({ message: "Publication introuvable" });
     return res.status(200).json(publication);
-  } catch(error){
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
-}
+};
 
-const findPublicationsByRadius = async(req, res) => {
-  const {
-    latitude, 
-    longitude, 
-    kmRadius
-  } = req.params;
+const findPublicationsByRadius = async (req, res) => {
+  const { latitude, longitude, kmRadius } = req.params;
 
-  try{
-    const publications = await publicationModel.findPublicationsByRadius(pool, {latitude, longitude, kmRadius});
-    if(!publications) return res.status(404).json({message: "Aucun évènement dans votre rayon de recherche"});
+  try {
+    const publications = await publicationModel.findPublicationsByRadius(pool, {
+      latitude,
+      longitude,
+      kmRadius,
+    });
+    if (!publications)
+      return res
+        .status(404)
+        .json({ message: "Aucun évènement dans votre rayon de recherche" });
     return res.status(200).json(publications);
-  } catch(error){
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
-}
+};
 
 //Made by ai
 const findPublicationsForExplore = async (
@@ -234,15 +263,20 @@ const explorePublications = async (req, res) => {
 
     const kmRadius = Number(req.query.radiusKm) || user.search_radius_km;
     const search = req.query.search?.trim() || null;
-    const categoryId = req.query.categoryId ? Number(req.query.categoryId) : null;
-    const publications = await publicationModel.findPublicationsForExplore(pool, {
-      latitude: user.latitude,
-      longitude: user.longitude,
-      kmRadius,
-      search,
-      categoryId,
-      userId: req.user.id,
-    });
+    const categoryId = req.query.categoryId
+      ? Number(req.query.categoryId)
+      : null;
+    const publications = await publicationModel.findPublicationsForExplore(
+      pool,
+      {
+        latitude: user.latitude,
+        longitude: user.longitude,
+        kmRadius,
+        search,
+        categoryId,
+        userId: req.user.id,
+      },
+    );
 
     return res.status(200).json(publications);
   } catch (error) {
@@ -273,10 +307,16 @@ const participate = async (req, res) => {
       return res.status(404).json({ message: "Publication introuvable" });
     }
     if (publication.user_id === userId) {
-      return res.status(403).json({ message: "Tu es l'auteur de cet événement" });
+      return res
+        .status(403)
+        .json({ message: "Tu es l'auteur de cet événement" });
     }
-    if (await publicationModel.isParticipating(pool, { userId, publicationId })) {
-      return res.status(409).json({ message: "Tu participes déjà à cet événement" });
+    if (
+      await publicationModel.isParticipating(pool, { userId, publicationId })
+    ) {
+      return res
+        .status(409)
+        .json({ message: "Tu participes déjà à cet événement" });
     }
     if (publication.nb_participations >= publication.max_participants) {
       return res.status(409).json({ message: "Événement complet" });
@@ -295,7 +335,9 @@ const unparticipate = async (req, res) => {
       publicationId: Number(req.params.id),
     });
     if (!removed) {
-      return res.status(404).json({ message: "Tu ne participes pas à cet événement" });
+      return res
+        .status(404)
+        .json({ message: "Tu ne participes pas à cet événement" });
     }
     return res.status(200).json({ message: "Participation annulée" });
   } catch (error) {
@@ -320,7 +362,8 @@ const myPublications = async (req, res) => {
 
 const getAllPublicationsAdmin = async (req, res) => {
   try {
-    const publications = await publicationModel.findAllPublicationsForAdmin(pool);
+    const publications =
+      await publicationModel.findAllPublicationsForAdmin(pool);
     return res.status(200).json(publications);
   } catch (error) {
     console.error(error);
@@ -343,4 +386,20 @@ const adminDeletePublication = async (req, res) => {
   }
 };
 
-export {addPublication, patchPublication, deletePublication, findPublicationById, findPublicationsByTitle, findPublicationByUserId, findPublicationByCategoryId, findPublicationsByRadius, findPublicationsForExplore, explorePublications, participate, unparticipate, myPublications, getAllPublicationsAdmin, adminDeletePublication}
+export {
+  addPublication,
+  patchPublication,
+  deletePublication,
+  findPublicationById,
+  findPublicationsByTitle,
+  findPublicationByUserId,
+  findPublicationByCategoryId,
+  findPublicationsByRadius,
+  findPublicationsForExplore,
+  explorePublications,
+  participate,
+  unparticipate,
+  myPublications,
+  getAllPublicationsAdmin,
+  adminDeletePublication,
+};

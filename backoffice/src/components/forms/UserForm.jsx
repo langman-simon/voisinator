@@ -49,7 +49,12 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
 
           <div className="form-field">
             <label htmlFor="user-role">Rôle</label>
-            <input id="user-role" type="text" value={user.role_label} readOnly />
+            <input
+              id="user-role"
+              type="text"
+              value={user.role_label}
+              readOnly
+            />
           </div>
         </>
       )}
@@ -117,7 +122,9 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="user-password-confirmation">Confirmation du mot de passe</label>
+            <label htmlFor="user-password-confirmation">
+              Confirmation du mot de passe
+            </label>
             <input
               id="user-password-confirmation"
               type="password"
@@ -160,12 +167,22 @@ export default function UserForm({ user = null, onCancel, onSubmit }) {
         <>
           <div className="form-field">
             <label htmlFor="user-latitude">Latitude</label>
-            <input id="user-latitude" type="text" value={user.latitude ?? ""} readOnly />
+            <input
+              id="user-latitude"
+              type="text"
+              value={user.latitude ?? ""}
+              readOnly
+            />
           </div>
 
           <div className="form-field">
             <label htmlFor="user-longitude">Longitude</label>
-            <input id="user-longitude" type="text" value={user.longitude ?? ""} readOnly />
+            <input
+              id="user-longitude"
+              type="text"
+              value={user.longitude ?? ""}
+              readOnly
+            />
           </div>
 
           <div className="form-field">

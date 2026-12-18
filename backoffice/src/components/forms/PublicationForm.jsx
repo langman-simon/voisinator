@@ -110,7 +110,9 @@ export default function PublicationForm({ categories, onCancel, onSubmit }) {
       </div>
 
       <div className="form-field">
-        <label htmlFor="publication-description">Description (facultatif)</label>
+        <label htmlFor="publication-description">
+          Description (facultatif)
+        </label>
         <textarea
           id="publication-description"
           value={description}

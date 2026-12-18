@@ -30,9 +30,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -49,9 +47,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -70,9 +66,7 @@
               "oneOf": [
                 {
                   "type": "object",
-                  "required": [
-                    "message"
-                  ],
+                  "required": ["message"],
                   "properties": {
                     "message": {
                       "type": "string",
@@ -82,9 +76,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "string",
@@ -103,9 +95,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -122,9 +112,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -141,9 +129,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -160,9 +146,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -184,9 +168,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "string",
@@ -205,9 +187,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "error"
-              ],
+              "required": ["error"],
               "properties": {
                 "error": {
                   "type": "string",
@@ -224,9 +204,7 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "errors"
-              ],
+              "required": ["errors"],
               "properties": {
                 "errors": {
                   "type": "array",
@@ -277,9 +255,7 @@
               "oneOf": [
                 {
                   "type": "object",
-                  "required": [
-                    "message"
-                  ],
+                  "required": ["message"],
                   "properties": {
                     "message": {
                       "type": "string",
@@ -289,9 +265,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "string",
@@ -391,9 +365,7 @@
       },
       "RoleInput": {
         "type": "object",
-        "required": [
-          "label"
-        ],
+        "required": ["label"],
         "properties": {
           "label": {
             "type": "string",
@@ -464,9 +436,7 @@
   "paths": {
     "/role": {
       "get": {
-        "tags": [
-          "Role"
-        ],
+        "tags": ["Role"],
         "summary": "Get all roles",
         "description": "Administrator access required.",
         "security": [
@@ -500,9 +470,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Role"
-        ],
+        "tags": ["Role"],
         "summary": "Create a new role",
         "description": "Administrator access required.",
         "security": [
@@ -551,9 +519,7 @@
     },
     "/role/{id}": {
       "get": {
-        "tags": [
-          "Role"
-        ],
+        "tags": ["Role"],
         "summary": "Get a role by ID",
         "description": "Administrator access required.",
         "security": [
@@ -595,9 +561,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Role"
-        ],
+        "tags": ["Role"],
         "summary": "Update a role",
         "description": "Administrator access required. System roles cannot be modified.",
         "security": [
@@ -652,9 +616,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Role"
-        ],
+        "tags": ["Role"],
         "summary": "Delete a role",
         "description": "Administrator access required. System roles cannot be deleted.",
         "security": [
@@ -694,9 +656,7 @@
     },
     "/category": {
       "get": {
-        "tags": [
-          "Category"
-        ],
+        "tags": ["Category"],
         "summary": "Get all categories",
         "description": "Authenticated user or administrator access required.",
         "security": [
@@ -730,9 +690,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Category"
-        ],
+        "tags": ["Category"],
         "summary": "Create a category",
         "description": "Administrator access required.",
         "security": [
@@ -781,9 +739,7 @@
     },
     "/category/{id}": {
       "get": {
-        "tags": [
-          "Category"
-        ],
+        "tags": ["Category"],
         "summary": "Get a category by ID",
         "description": "Authenticated user or administrator access required.",
         "security": [
@@ -825,9 +781,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Category"
-        ],
+        "tags": ["Category"],
         "summary": "Update a category",
         "description": "Partially updates a category. Administrator access required.",
         "security": [
@@ -882,9 +836,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Category"
-        ],
+        "tags": ["Category"],
         "summary": "Delete a category",
         "description": "Administrator access required.",
         "security": [

@@ -14,7 +14,7 @@ export const createPublication = async (
     coverImage,
   },
 ) => {
-  const result  = await SQLClient.query(
+  const result = await SQLClient.query(
     "INSERT INTO publication (user_id, category_id, title, description, event_start_at, event_end_at, longitude, latitude, event_address, max_participants, cover_image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *",
     [
       userId,
@@ -130,7 +130,10 @@ export const findPublicationsByTitle = async (SQLClient, { title }) => {
   return rows;
 };
 
-export const findPublicationsByUserId = async (SQLClient, { userId, search }) => {
+export const findPublicationsByUserId = async (
+  SQLClient,
+  { userId, search },
+) => {
   const { rows } = await SQLClient.query(
     `SELECT p.*, 
     c.label AS category_label
@@ -234,7 +237,10 @@ export const joinPublication = async (SQLClient, { userId, publicationId }) => {
   return rows[0] ?? null;
 };
 
-export const leavePublication = async (SQLClient, { userId, publicationId }) => {
+export const leavePublication = async (
+  SQLClient,
+  { userId, publicationId },
+) => {
   const { rows } = await SQLClient.query(
     `WITH deleted AS (
        DELETE FROM participation
