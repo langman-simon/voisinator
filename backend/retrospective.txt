@@ -2,53 +2,50 @@
 
 ## Évolution du projet
 
-Le pré-dossier a été volontairement conservé dans sa version initiale,
-sans modification après le développement. Certaines différences avec
-la version finale du projet sont donc normales : nous avons adapté nos
-choix, corrigé des incohérences et fait évoluer les fonctionnalités
-au cours de la réalisation. Cette démarche permet de comparer le projet
-initialement envisagé avec le résultat final.
-
-## Fonctionnalités implémentées
-
-- Inscription et authentification des utilisateurs (JWT, hachage des mots de passe).
-- Consultation, modification et suppression des comptes utilisateurs.
-- Administration des utilisateurs, attribution des rôles et protection des administrateurs.
-- Gestion des rôles et des catégories.
-- Création, consultation, modification et suppression des publications.
-- Exploration des publications par rayon géographique, recherche et filtres.
-- Consultation de ses propres publications.
-- Géocodage des adresses et gestion des coordonnées géographiques.
-- Téléversement et consultation des images de couverture.
-- Inscription aux événements, désinscription et consultation des participations.
-- Gestion du nombre de participants et de la capacité des événements.
+Le pré-dossier a été conservé dans sa version initiale : les écarts avec le projet final
+sont volontaires et permettent de comparer le prévu et le réalisé.
 
 ## Aspects techniques et fonctionnalités supplémentaires
 
-- API REST versionnée (V1 et V2).
-- Validation des données et contrôles d'autorisation.
-- Transactions SQL (suppression d'un utilisateur et création d'une participation).
-- Conteneurisation Docker Compose.
-- Tests automatisés Bruno et documentation Swagger.
-- Bonus réalisés : [À compléter]
+- Authentification JWT, CRUD des comptes, rôles, catégories et publications, participations
+  avec capacité, validation, autorisations, transactions SQL, Docker Compose, tests Bruno.
+- Bonus réalisés (fonctionnalités supplémentaires) : géocodage via l'API externe Nominatim,
+  recherche par rayon (Haversine en SQL), téléversement d'images (Multer), API versionnée
+  V1/V2, protection du dernier administrateur et des rôles système.
 
 ## Points forts
 
-- [À compléter]
+- Architecture en couches et validation systématique des entrées (VineJS).
+- Sécurité : argon2, JWT revérifié en base à chaque requête (rôle non figé dans le token),
+  autorisations par rôle et par propriétaire.
+- Transactions et verrous SQL (capacité des événements, suppression en cascade) ;
+  projet reproductible avec `docker compose up`.
 
 ## Points faibles
 
-- [À compléter]
+- Deux routes d'inscription à un événement aux règles différentes : seule
+  `POST /publication/:id/participate` met à jour `nb_participations`.
+- Pas de pagination ni de recherche côté API pour l'administration ; contrôleur des
+  publications qui n'utilise pas les données validées ; erreurs en `message` ou `error`.
+- Écarts avec le pré-dossier : pas de suspension de compte, rayon limité à 30 km (100
+  prévus), CRUD administrateur partiel sur les publications et les participations,
+  permissions des rôles fixées dans le code.
+- Mots de passe sans règle de complexité, token d'1 h sans renouvellement, port et CORS
+  écrits en dur, géocodage Nominatim sans cache ni délai maximal, Swagger limité aux
+  catégories et aux rôles.
 
 ## Améliorations possibles
 
-- 
+- Un seul service transactionnel pour les participations ; pagination, tri et recherche
+  côté serveur.
+- Données validées partout, erreurs uniformisées, mots de passe renforcés, refresh token.
+- Suspension des comptes, permissions dynamiques, cache
+  du géocodage et Swagger.
+- Bonus non réalisés : refresh token, cache ou compression des réponses, mise en ligne,
+  TypeScript.
 
 ## Utilisation de l'intelligence artificielle
 
-Une grande partie du code a été générée à l'aide d'une intelligence
-artificielle, puis analysée par les membres de notre équipe.
-
-Les décisions finales concernant l'architecture, la logique métier,
-les modifications et le code retenu nous appartiennent et relèvent
-de notre responsabilité.
+Une grande partie du code a été générée par une intelligence artificielle, puis analysée par
+l'équipe. Les décisions finales (architecture, logique métier, code retenu) nous appartiennent
+et relèvent de notre responsabilité.

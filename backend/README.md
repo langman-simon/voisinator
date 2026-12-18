@@ -17,12 +17,11 @@ REST développée avec Node.js, Express et PostgreSQL.
 2. Ouvrir un terminal à la racine du dossier `remise_backend`,
    où se trouve le fichier `compose.yml`.
 3. Lancer les services :
-
 ```bash
 docker compose up
 ```
 
-Le fichier `backend/.env` contient les variables d'environnement nécessaires
+Le fichier `backend_remise/.env` contient les variables d'environnement nécessaires
 à la configuration de l'application. Dans les conteneurs, les paramètres
 de connexion à PostgreSQL sont adaptés par la configuration Compose.
 
@@ -43,15 +42,15 @@ dans `login.txt`.
 
 ## Initialisation et réinitialisation de la base de données
 
-Le script `backend/src/scripts/JS/initDB.js` exécute le fichier SQL
-`backend/src/scripts/SQL/initDB.sql`. Celui-ci recrée les tables et insère
+Le script `backend_remise/src/scripts/JS/initDB.js` exécute le fichier SQL
+`backend_remise/src/scripts/SQL/initDB.sql`. Celui-ci recrée les tables et insère
 les données de test.
 
 Pour réinitialiser la base avant une série de tests, depuis la racine
 du projet :
 
 ```bash
-cd backend
+cd backend_remise
 npm run cleandb
 cd ..
 docker compose up
@@ -61,7 +60,7 @@ Attention : cette opération supprime les données existantes et les remplace
 par les données initiales. Le script `npm run cleandb` arrête également le
 service API ; il est donc nécessaire de le redémarrer ensuite.
 
-Le script `npm start`, exécuté depuis `backend`, permet également de
+Le script `npm start`, exécuté depuis `backend_remise`, permet également de
 réinitialiser la base puis de démarrer les services en arrière-plan.
 
 ## Tests Bruno
